@@ -1,0 +1,1427 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Retail research explorer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f5f0;
+      color: #202c30;
+      font:
+        15px/1.55 "Inter",
+        system-ui,
+        sans-serif;
+    }
+    header {
+      background: #193b3c;
+      color: white;
+      padding: 24px max(4vw, 20px);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    header b {
+      border: 1px solid #87a29b;
+      color: #d2f2da;
+      padding: 3px 11px;
+      font:
+        25px Georgia,
+        serif;
+    }
+    h1 {
+      font:
+        normal clamp(24px, 3vw, 36px) Georgia,
+        serif;
+      margin: 0;
+    }
+    main {
+      max-width: 1640px;
+      margin: auto;
+      padding: 24px 4vw;
+    }
+    nav,
+    .filters,
+    .pager {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      color: inherit;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button {
+      background: white;
+      border: 1px solid #ccd3cf;
+      padding: 7px 12px;
+      border-radius: 5px;
+    }
+    button:hover,
+    button:focus-visible {
+      border-color: #197468;
+    }
+    button[aria-pressed="true"],
+    .record.selected {
+      background: #def0e8;
+      border-color: #367969;
+      color: #164b40;
+    }
+    nav button {
+      font-weight: 600;
+    }
+    .filters {
+      margin: 20px 0;
+      gap: 10px;
+    }
+    input,
+    select {
+      background: white;
+      border: 1px solid #bfcac4;
+      border-radius: 5px;
+      padding: 10px;
+    }
+    input {
+      flex: 1;
+      min-width: 180px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(260px, 32%) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .panel {
+      background: white;
+      border: 1px solid #d9ded9;
+      border-radius: 8px;
+      padding: 18px;
+      min-width: 0;
+    }
+    .record {
+      display: block;
+      text-align: left;
+      width: 100%;
+      margin: 6px 0;
+      padding: 11px 13px;
+      overflow-wrap: anywhere;
+    }
+    .record strong {
+      display: block;
+    }
+    .meta,
+    small {
+      color: #51645d;
+      font-size: 12px;
+    }
+    .pager {
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+    }
+    .pager button:disabled {
+      opacity: 0.35;
+    }
+    h2 {
+      font:
+        normal 26px/1.25 Georgia,
+        serif;
+      overflow-wrap: anywhere;
+    }
+    h3 {
+      font-size: 16px;
+      margin: 16px 0 5px;
+    }
+    #list .group {
+      margin: 12px 4px 4px;
+      font-size: 12px;
+      text-transform: none;
+      color: var(--muted, #666);
+    }
+    .tag {
+      font-size: 12px;
+      background: #eff2ed;
+      border-radius: 3px;
+      padding: 3px 7px;
+      display: inline-block;
+      margin: 3px;
+    }
+    .source {
+      font: 12px monospace;
+      overflow-wrap: anywhere;
+      color: #53685d;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: #f4f6f3;
+      padding: 12px;
+      font:
+        13px/1.6 ui-monospace,
+        monospace;
+      max-height: 56vh;
+      overflow: auto;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      padding: 7px 0;
+    }
+    details {
+      border-top: 1px solid #e0e5df;
+      margin-top: 9px;
+    }
+    .turn {
+      border-left: 3px solid #85ad9a;
+      padding: 5px 12px;
+      margin: 10px 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .link {
+      font-size: 13px;
+      margin: 3px;
+    }
+    .warn {
+      font-size: 12px;
+      color: #765125;
+      overflow-wrap: anywhere;
+    }
+    .record:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    button:focus-visible {
+      outline: 2px solid #007163;
+      outline-offset: 2px;
+    }
+    @media (max-width: 750px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .panel {
+        padding: 13px;
+      }
+      main {
+        padding: 16px;
+      }
+      .record {
+        padding: 6px;
+      }
+      header {
+        padding: 15px;
+      }
+    }
+        .muted { color: #5b6662; font-size: 0.92em; margin-top: -0.4em; }
+    #analysis { display: none; }
+    #analysis h2 { font: normal 22px Georgia, serif; margin: 28px 0 6px; }
+    #analysis .sub { color: #5b6662; margin: 0 0 12px; max-width: 980px; }
+    #analysis .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    #analysis .tile { background: #fff; border: 1px solid #e3e1d8; border-radius: 8px; padding: 12px 14px; }
+    #analysis .tile b { display: block; font-size: 26px; font-weight: 600; }
+    #analysis .tile small { color: #5b6662; }
+    #analysis .tile .delta { color: #5b6662; font-size: 0.9em; }
+    #analysis .chart { background: #fff; border: 1px solid #e3e1d8; border-radius: 8px; padding: 12px; max-width: 980px; }
+    #analysis svg text { font: 12px system-ui, sans-serif; fill: #191919; }
+    #analysis svg .axis { fill: #666; }
+    #analysis .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: #444; margin: 4px 0 8px; }
+    #analysis .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+    #analysis table { border-collapse: collapse; background: #fff; font-size: 13px; }
+    #analysis th, #analysis td { border: 1px solid #e3e1d8; padding: 5px 9px; text-align: center; }
+    #analysis th { background: #eef0ea; font-weight: 600; }
+    #analysis td.l { text-align: left; }
+    #analysis .runs { max-width: 1100px; }
+    #analysis details.run { background: #fff; border: 1px solid #e3e1d8; border-radius: 8px; margin: 6px 0; padding: 6px 12px; }
+    #analysis details.run summary { cursor: pointer; }
+    #analysis details.run ul { margin: 6px 0; padding-left: 20px; font-size: 13px; }
+    #analysis .conv { border-top: 1px solid #e3e1d8; margin-top: 6px; padding-top: 6px; font-size: 13px; }
+    #analysis .conv .m { margin: 3px 0; padding: 4px 8px; border-radius: 6px; white-space: pre-wrap; word-break: break-word; }
+    #analysis .conv .student { background: #eef4fc; }
+    #analysis .conv .customer { background: #f4f1ea; }
+    #analysis .conv .call, #analysis .conv .result { font: 12px ui-monospace, monospace; color: #444; background: #fafaf7; }
+    #analysis .conv .m::before { font-weight: 600; margin-right: 6px; }
+    #analysis .conv .student::before { content: "Student"; }
+    #analysis .conv .customer::before { content: "Customer"; }
+    #analysis .conv .call::before { content: "→ call"; }
+    #analysis .conv .result::before { content: "← result"; }
+    #analysis .scroll { overflow-x: auto; max-width: 100%; }
+    #analysis ul.notes { max-width: 980px; padding-left: 20px; }
+    #analysis ul.notes li { margin-bottom: 6px; }
+    #analysis .tip { position: fixed; pointer-events: none; background: #193b3c; color: #fff; padding: 5px 9px;
+      border-radius: 6px; font-size: 12px; display: none; z-index: 5; }
+    #analysis .cardpick { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+    #analysis .cardpick select { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid #c9c7bd; background: #fff; max-width: 100%; }
+    #analysis .cardpick button[aria-pressed="true"] { background: #193b3c; color: #fff; }
+    #analysis .field { max-width: 980px; margin: 6px 0; }
+    #analysis .field b { display: block; font-size: 13px; color: #5b6662; font-weight: 600; }
+    #analysis h3 { font-size: 15px; margin: 16px 0 4px; }
+    #analysis ul.rules { max-width: 980px; padding-left: 20px; margin: 4px 0; }
+    #analysis ul.rules li { margin-bottom: 5px; }
+    #analysis ul.rules .when { color: #5b6662; font-size: 0.92em; }
+    #analysis details.run pre.mat { white-space: pre-wrap; word-break: break-word; font: 13px/1.45 ui-monospace, monospace;
+      background: #fafaf7; border-radius: 6px; padding: 8px 10px; max-height: 520px; overflow: auto; }
+    #analysis td.task { text-align: left; vertical-align: top; min-width: 220px; max-width: 360px; }
+    #analysis .badge { display: inline-block; font-size: 11px; border: 1px solid #9dc8f7; color: #1757ac;
+      border-radius: 9px; padding: 0 6px; margin-left: 4px; }
+    #analysis .mono { font: 12px ui-monospace, monospace; }
+    #analysis .linkish { background: none; border: 0; padding: 0; color: #1757ac; text-decoration: underline; cursor: pointer; font: inherit; }
+    #analysis .trial { display: inline-block; min-width: 22px; text-align: center; border-radius: 4px; margin-right: 3px; }
+    #analysis .trial.ok { background: #cce3fd; }
+    #analysis .trial.bad { background: #fde2d6; }
+    #analysis .trial.cited { outline: 2px solid #193b3c; }
+    #analysis .res { display: inline-block; border-radius: 5px; padding: 1px 7px; margin: 1px 2px; text-decoration: none; font-size: 13px; white-space: nowrap; }
+    #analysis .res.ok { background: #cce3fd; color: #0f3c73; }
+    #analysis .res.bad { background: #fde2d6; color: #7a2d0c; }
+    #analysis table.across .res { font-size: 12px; padding: 0 5px; }
+    #analysis .res.cur { outline: 2px solid #193b3c; }
+    #analysis td.cond { min-width: 260px; max-width: 420px; }
+    #analysis .cardhead { display: flex; align-items: baseline; gap: 14px; margin-top: 18px; }
+    #analysis .cardhead h3 { margin: 0; }
+    #analysis details.run.flash { box-shadow: 0 0 0 3px #f2b705; transition: box-shadow 0.3s; }
+    #analysis .res.mx { min-width: 26px; text-align: center; font-weight: 600; color: #fff; }
+    #analysis .res.mx.P { background: #2370cd; }
+    #analysis .res.mx.R { background: #8a9490; }
+    #analysis .res.mx.F { background: #e5703b; }
+    #analysis .res.mx.S { background: #f2b705; color: #0b0b0b; }
+    #analysis .res.flip { outline: 3px solid #193b3c; outline-offset: 1px; }
+    #analysis table.matrix th.ecol, #analysis table.matrix td.ecol { background: #eef5fd; }
+    </style>
+  <header>
+    <b>τ²</b>
+    <h1>Retail research explorer</h1>
+  </header>
+  <main>
+    <nav aria-label="Record types"></nav>
+    <div class="filters">
+      <input
+        id="query"
+        type="search"
+        placeholder="Search IDs, tools, rules, or record text"
+        aria-label="Search records"
+      /><select id="facet" aria-label="Filter by label"></select
+      ><select id="group" aria-label="Group by"></select>
+    </div>
+    <div class="layout">
+      <section class="panel">
+        <strong id="count" aria-live="polite"></strong>
+        <div id="list"></div>
+        <div class="pager">
+          <button id="prev">Previous</button><small id="page"></small
+          ><button id="next">Next</button>
+        </div>
+      </section>
+      <article class="panel" id="detail" aria-live="polite">
+        Loading records…
+      </article>
+    </div>
+    <section id="analysis" aria-live="polite"></section>
+    <p class="warn" id="warning"></p>
+  </main>
+  <script src="static-api.js"></script>
+<script>
+    "use strict";
+    const $ = (s) => document.querySelector(s);
+    const kinds = ["Dataset", "Trajectories", "Run status", "Experience cards", "Smoke rounds"];
+    const DETAIL = "Smoke rounds";
+    const MATERIALS = "Experience cards";
+    const PAGE_TABS = { [DETAIL]: () => showDetail(),
+      [MATERIALS]: () => showMaterials() };
+    let kind = "Dataset",
+      items = [],
+      all = [],
+      page = 0,
+      selected = null,
+      querySeq = 0,
+      detailSeq = 0;
+    const size = 12;
+    function el(tag, text, cls) {
+      const node = document.createElement(tag);
+      if (text !== undefined) node.textContent = text;
+      if (cls) node.className = cls;
+      return node;
+    }
+    function button(label, action, cls) {
+      const node = el("button", label, cls);
+      node.onclick = action;
+      return node;
+    }
+    async function get(url) {
+      const r = await fetch(url);
+      if (!r.ok) throw Error("Could not read record (" + r.status + ")");
+      return r.json();
+    }
+    function block(parent, title, content, open = false) {
+      const d = el("details");
+      d.open = open;
+      d.append(
+        el("summary", title),
+        el(
+          "pre",
+          typeof content === "string"
+            ? content
+            : JSON.stringify(content, null, 2),
+        ),
+      );
+      parent.append(d);
+    }
+    function tabs() {
+      const nav = $("nav");
+      nav.replaceChildren();
+      for (const k of kinds) {
+        const b = button(
+          k in PAGE_TABS ? k : k + " · " + all.filter((i) => i.kind === k).length,
+          () => {
+            kind = k;
+            page = 0;
+            selected = null;
+            const a = k in PAGE_TABS;
+            $(".filters").style.display = a ? "none" : "";
+            $(".layout").style.display = a ? "none" : "";
+            $("#analysis").style.display = a ? "block" : "none";
+            if (a) {
+              tabs();
+              PAGE_TABS[k]();
+              return;
+            }
+            populate();
+            render();
+          },
+        );
+        b.setAttribute("aria-pressed", String(k === kind));
+        nav.append(b);
+      }
+    }
+    // Each record carries facets: {name: value or [values]}. The filter picks one name=value pair; "Group by"
+    // sorts the list into sections by one single-valued facet (origin, kind, derived from, card, campaign, ...).
+    const SEP = "\u0000";
+    const vals = (v) => (v === undefined ? [] : Array.isArray(v) ? v : [v]);
+    const ORDER = [
+      "origin", "kind", "authoring", "origin split", "v3 role", "derived from", "card",
+      "variant scenario", "variant case", "family", "level", "change", "issue", "has copies",
+      "task origin", "task kind", "task derived from", "campaign", "condition", "attribution",
+      "review",
+    ];
+    const rank = (n) => (ORDER.includes(n) ? ORDER.indexOf(n) : ORDER.length);
+    function facetNames(list) {
+      const names = new Set(list.flatMap((x) => Object.keys(x.facets || {})));
+      return [...names].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+    }
+    function populate() {
+      const f = $("#facet"),
+        g = $("#group"),
+        old = f.value,
+        oldGroup = g.value,
+        pool = all.filter((x) => x.kind === kind),
+        names = facetNames(pool);
+      f.replaceChildren(new Option("All labels", ""));
+      const seen = new Set([""]);
+      for (const n of names) {
+        const counts = new Map();
+        for (const x of pool)
+          for (const v of vals(x.facets?.[n]))
+            counts.set(String(v), (counts.get(String(v)) || 0) + 1);
+        // a label every record shares tells nothing; one that only some records carry still filters
+        if (counts.size < 2 && pool.every((x) => vals(x.facets?.[n]).length)) continue;
+        const og = document.createElement("optgroup");
+        og.label = n;
+        for (const [v, c] of [...counts].sort((a, b) =>
+          a[0].localeCompare(b[0], undefined, { numeric: true }),
+        )) {
+          const o = new Option(v + " (" + c + ")", n + SEP + v);
+          og.append(o);
+          seen.add(o.value);
+        }
+        f.append(og);
+      }
+      f.value = seen.has(old) ? old : "";
+      g.replaceChildren(new Option("No grouping", ""));
+      for (const n of names)
+        if (pool.every((x) => !Array.isArray(x.facets?.[n])))
+          g.add(new Option("Group by " + n, n));
+      g.value = [...g.options].some((o) => o.value === oldGroup) ? oldGroup : "";
+    }
+    function groupOf(x) {
+      const n = $("#group").value;
+      const v = x.facets?.[n];
+      return v === undefined || v === null ? "(none)" : String(v);
+    }
+    function filtered() {
+      const [name, value] = $("#facet").value.split(SEP);
+      let rows = items.filter(
+        (x) =>
+          x.kind === kind &&
+          (!name || vals(x.facets?.[name]).map(String).includes(value)),
+      );
+      if ($("#group").value) {
+        const order = new Map(rows.map((x, i) => [x.id, i]));
+        rows = [...rows].sort((a, b) => {
+          const c = groupOf(a).localeCompare(groupOf(b), undefined, { numeric: true });
+          return c || order.get(a.id) - order.get(b.id);
+        });
+      }
+      return rows;
+    }
+    function render() {
+      tabs();
+      const rows = filtered(),
+        pages = Math.max(1, Math.ceil(rows.length / size));
+      page = Math.max(0, Math.min(page, pages - 1));
+      const slice = rows.slice(page * size, (page + 1) * size);
+      if (!slice.some((x) => x.id === selected))
+        selected = slice[0]?.id ?? null;
+      $("#count").textContent = rows.length + " matching records";
+      $("#page").textContent = page + 1 + " / " + pages;
+      $("#prev").disabled = !page;
+      $("#next").disabled = page + 1 >= pages;
+      const list = $("#list"),
+        grouping = $("#group").value,
+        sizes = new Map();
+      if (grouping) for (const x of rows) sizes.set(groupOf(x), (sizes.get(groupOf(x)) || 0) + 1);
+      list.replaceChildren();
+      let last = null;
+      for (const x of slice) {
+        if (grouping && groupOf(x) !== last) {
+          last = groupOf(x);
+          list.append(el("h3", last + " · " + sizes.get(last), "group"));
+        }
+        const b = button(
+          "",
+          () => {
+            selected = x.id;
+            render();
+          },
+          "record" + (selected === x.id ? " selected" : ""),
+        );
+        b.append(el("strong", x.title), el("small", x.tags.join(" · ")));
+        list.append(b);
+      }
+      show(selected);
+    }
+    // Leave a page tab and open one record (used by the Experience cards page to link runs and tasks).
+    function openRecord(match) {
+      const x = all.find(match);
+      if (!x) return;
+      $(".filters").style.display = "";
+      $(".layout").style.display = "";
+      $("#analysis").style.display = "none";
+      jump(x);
+    }
+    const openRun = (task, trial, campaign) => openRecord((i) => i.kind === "Trajectories" &&
+      i.title === `${task} · trial ${trial}` && (!campaign || i.facets.campaign === campaign));
+    const openTask = (task) => openRecord((i) => i.kind === "Dataset" && (i.title === task || i.title.startsWith(task + " ")));
+    async function jump(x) {
+      ++querySeq;
+      $("#query").value = "";
+      items = all;
+      kind = x.kind;
+      $("#facet").value = "";
+      $("#group").value = "";
+      populate();
+      page = Math.floor(filtered().findIndex((y) => y.id === x.id) / size);
+      selected = x.id;
+      render();
+      $("#detail").scrollIntoView({ block: "nearest" });
+    }
+    async function show(id) {
+      const token = ++detailSeq,
+        box = $("#detail");
+      box.replaceChildren();
+      if (id === null) {
+        box.textContent =
+          "No matching records. Try another term or clear the filter.";
+        return;
+      }
+      const item = all.find((x) => x.id === id);
+      box.append(
+        el("div", item.kind, "meta"),
+        el("h2", item.title),
+        el("div", item.source, "source"),
+      );
+      for (const t of item.tags) box.append(el("span", t, "tag"));
+      try {
+        const data = await get("/api/item/" + id);
+        if (token !== detailSeq) return;
+        if (data.links.length) {
+          const rel = el("details");
+          rel.open = data.links.length <= 6;
+          rel.append(
+            el("summary", "Related records (" + data.links.length + ")"),
+          );
+          for (const l of data.links)
+            rel.append(
+              button(
+                l.label + " · " + l.item.title,
+                () => jump(l.item),
+                "link",
+              ),
+            );
+          box.append(rel);
+        }
+        const body = data.body;
+        if (item.kind === "Trajectories") {
+          const ep = body.Episode;
+          box.append(
+            el("h3", "Outcome"),
+            el(
+              "p",
+              "Reward " +
+                (ep.reward?.reward ?? "unknown") +
+                " (DB " + (ep.reward?.reward_db ?? "?") + ")" +
+                " · " +
+                ep.termination_reason +
+                " · " +
+                (ep.training?.eligible?.v3
+                  ? "eligible for v3 training"
+                  : "ineligible for v3 training"),
+            ),
+          );
+          if (body["SFT compliance review"])
+            block(box, "SFT compliance review", body["SFT compliance review"]);
+          block(box, "Usage and timing", ep.cost);
+          if (body["Recorded turns"]?.length) {
+            const turns = el("details");
+            turns.open = true;
+            turns.append(
+              el(
+                "summary",
+                "Conversation · " + body["Recorded turns"].length + " turns",
+              ),
+            );
+            for (const msg of body["Recorded turns"]) {
+              const turn = el("div", undefined, "turn");
+              turn.append(
+                el("strong", msg.role),
+                el(
+                  "div",
+                  typeof msg.content === "string"
+                    ? msg.content
+                    : JSON.stringify(msg.content),
+                ),
+              );
+              if (msg.tool_calls?.length)
+                block(turn, "Tool calls", msg.tool_calls, true);
+              turns.append(turn);
+            }
+            box.append(turns);
+          }
+          if (body.Transcript)
+            block(
+              box,
+              "Saved transcript",
+              body.Transcript,
+              !body["Recorded turns"]?.length,
+            );
+          block(box, "Episode manifest", ep);
+        } else if (item.kind === "Cards") {
+          const names = {
+            ground: "Ground parameters",
+            target: "Match the target",
+            dependency: "Dependency",
+            exceptions: "Uncertainty and exceptions",
+          };
+          box.append(
+            el("h3", "When to use"),
+            el("p", body.when_to_use),
+            el("p", "Not for: " + (body.not_for || "-"), "muted"),
+            ...(body.examples
+              ? [
+                  el("p", "Applies: " + body.examples.applies, "muted"),
+                  el("p", "Does not apply: " + body.examples.does_not_apply, "muted"),
+                ]
+              : []),
+            el("h3", "Mechanism"),
+            el("p", body.mechanism),
+          );
+          for (const [group, rules] of Object.entries(body.rules)) {
+            box.append(el("h3", names[group] || group));
+            for (const rule of rules) {
+              const p = el("p");
+              p.append(
+                el("strong", rule.id + " " + (rule.kind ? "(" + rule.kind + ") " : "")),
+                document.createTextNode(rule.text + " "),
+                el("span", rule.evidence, "tag"),
+              );
+              box.append(p, el("p", "Applies when: " + rule.when, "muted"));
+              const s = rule.source || {};
+              const lines = [];
+              if (s.policy_lines?.length) lines.push("Policy lines: " + s.policy_lines.join(", "));
+              if (s.tool) lines.push("Tool: " + s.tool);
+              if (s.runs?.length) lines.push("Runs: " + s.runs.join(", "));
+              if (s.counter_runs?.length) lines.push("Counter-runs: " + s.counter_runs.join(", "));
+              if (lines.length) block(box, "Source for " + rule.id, lines.join("\n"));
+            }
+          }
+          if (body.cases) {
+            box.append(el("h3", "Cases"));
+            for (const [k, v] of Object.entries(body.cases))
+              box.append(el("p", k + ": " + v));
+          }
+          if (body.gaps) box.append(el("h3", "What the runs do not show"), el("p", body.gaps));
+          block(box, "Complete card (JSON)", body);
+        } else if (typeof body === "string") {
+          box.append(el("pre", body));
+        } else {
+          for (const [k, v] of Object.entries(body)) {
+            if (v != null)
+              block(
+                box,
+                k,
+                v,
+                item.kind === "Run status" ||
+                  k === "Task definition" ||
+                  k === "messages",
+              );
+          }
+        }
+      } catch (e) {
+        if (token === detailSeq) box.append(el("p", e.message));
+      }
+    }
+    async function search() {
+      const seq = ++querySeq;
+      try {
+        const data = await get(
+          "/api/items?q=" + encodeURIComponent($("#query").value),
+        );
+        if (seq !== querySeq) return;
+        items = data.items;
+        page = 0;
+        populate();
+        render();
+      } catch (e) {
+        if (seq === querySeq) $("#warning").textContent = e.message;
+      }
+    }
+    $("#facet").onchange = $("#group").onchange = () => {
+      page = 0;
+      render();
+    };
+    $("#prev").onclick = () => {
+      page--;
+      render();
+    };
+    $("#next").onclick = () => {
+      page++;
+      render();
+    };
+    let timer;
+    $("#query").oninput = () => {
+      ++querySeq;
+      clearTimeout(timer);
+      timer = setTimeout(search, 160);
+    };
+    // ---- Smoke rounds tab (data/analysis/smoke_detail.json, built by tools/review/smoke_detail.py --rounds) ----
+    const NS = "http://www.w3.org/2000/svg";
+    function svgEl(tag, attrs, text) {
+      const n = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+      if (text !== undefined) n.textContent = text;
+      return n;
+    }
+    function tipOn(node, text) {
+      const tip = $("#analysis .tip");
+      node.addEventListener("mousemove", (e) => {
+        tip.textContent = text;
+        tip.style.display = "block";
+        tip.style.left = e.clientX + 12 + "px";
+        tip.style.top = e.clientY + 12 + "px";
+      });
+      node.addEventListener("mouseleave", () => (tip.style.display = "none"));
+    }
+    function legend(entries) {
+      const d = el("div", undefined, "legend");
+      for (const [name, color] of entries) {
+        const s = el("span");
+        const i = el("i");
+        i.style.background = color;
+        s.append(i, name);
+        d.append(s);
+      }
+      return d;
+    }
+    function table(head, rows) {
+      const t = el("table");
+      const tr = el("tr");
+      head.forEach((h) => tr.append(el("th", h)));
+      t.append(tr);
+      for (const r of rows) {
+        const row = el("tr");
+        r.forEach((c, i) => {
+          const td = el("td", c.text !== undefined ? c.text : c, i === 0 ? "l" : "");
+          if (c.bg) {
+            td.style.background = c.bg;
+            td.style.color = c.ink || "#191919";
+          }
+          if (c.title) td.title = c.title;
+          row.append(td);
+        });
+        t.append(row);
+      }
+      const w = el("div", undefined, "scroll");
+      w.append(t);
+      return w;
+    }
+    // One horizontal stacked bar per round: outcome counts (identity also in the legend and in each segment's label).
+    // Pass-rate and count cells are shaded on the one-hue blue sequential ramp; the number is always printed.
+    const SEQ = ["#ffffff", "#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac"];
+    function shade(frac) {
+      const i = frac <= 0 ? 0 : Math.min(SEQ.length - 1, 1 + Math.floor(frac * (SEQ.length - 1.001)));
+      return { bg: SEQ[i], ink: i >= 4 ? "#fff" : "#191919" };
+    }
+    const rate = ([p, n]) => ({ text: n ? `${p}/${n}` : "-", ...shade(n ? p / n : 0),
+      title: n ? `${Math.round((100 * p) / n)}% passed` : "no runs" });
+    const count = (v, max) => ({ text: String(v), ...shade(max ? v / max : 0) });
+    let detailData = null;
+    // Horizontal bars, one series (number of failed runs per main cause), labeled at the bar end.
+    function causeChart(d) {
+      const rows = d.causes.map((c) => [c.name, d.groups.reduce((s, g) => s + d.cause_counts[c.key][g], 0)])
+        .filter(([, n]) => n);
+      const W = 940, rowH = 26, left = 330, top = 6, H = top + rows.length * (rowH + 8) + 40;
+      const maxV = 2 * Math.ceil(Math.max(...rows.map(([, n]) => n)) / 2);  // axis ends on a labelled tick
+      const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", role: "img",
+        "aria-label": "Failed runs by main cause" });
+      const sx = (W - left - 50) / maxV;
+      for (let v = 0; v <= maxV; v += 2) {
+        const x = left + v * sx;
+        svg.append(svgEl("line", { x1: x, x2: x, y1: top - 2, y2: H - 38, stroke: v ? "#e7e7e7" : "#c2c2c2" }));
+        svg.append(svgEl("text", { x, y: H - 24, "text-anchor": "middle", class: "axis" }, String(v)));
+      }
+      svg.append(svgEl("text", { x: left + (W - left - 50) / 2, y: H - 4, "text-anchor": "middle", class: "axis" },
+        "Failed runs (count)"));
+      rows.forEach(([name, n], i) => {
+        const y = top + i * (rowH + 8), w = n * sx;
+        svg.append(svgEl("text", { x: left - 10, y: y + rowH / 2 + 4, "text-anchor": "end" }, name));
+        const bar = svgEl("path", { fill: "#257de0",
+          d: `M${left},${y}H${left + w - 4}Q${left + w},${y} ${left + w},${y + 4}V${y + rowH - 4}Q${left + w},${y + rowH} ${left + w - 4},${y + rowH}H${left}Z` });
+        const hit = svgEl("rect", { x: left, y, width: W - left, height: rowH, fill: "transparent" });
+        tipOn(hit, `${name}: ${n} of ${d.totals.runs - d.totals.pass} failed runs`);
+        svg.append(bar, hit, svgEl("text", { x: left + w + 6, y: y + rowH / 2 + 4 }, String(n)));
+      });
+      return svg;
+    }
+    let detailRound = null;
+    const fmtTime = (iso) => {
+      if (!iso) return "";
+      const d = new Date(iso);
+      const pt = d.toLocaleString("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric",
+        hour: "numeric", minute: "2-digit" });
+      return `${pt} PT (${iso.replace("T", " ").replace(":00Z", "").replace("Z", "")} UTC)`;
+    };
+    function roundSummary(r) {
+      const d = r.detail, t = d.totals, fails = d.runs.filter((x) => !x.passed);
+      const n = (k) => fails.filter((x) => x.cause === k).length;
+      const top = Object.entries(fails.reduce((a, x) => ((a[x.cause] = (a[x.cause] || 0) + 1), a), {}))
+        .sort((a, b) => b[1] - a[1])[0];
+      const name = Object.fromEntries(d.causes.map((c) => [c.key, c.name]));
+      return { t, fails, n, top: top ? `${name[top[0]]} (${top[1]})` : "-" };
+    }
+    function renderDetail(all) {
+      const box = $("#analysis");
+      box.replaceChildren(el("div", undefined, "tip"));
+      const rounds = all.rounds;
+      detailRound = detailRound && rounds.some((r) => r.id === detailRound) ? detailRound : rounds[0].id;
+      const r = rounds.find((x) => x.id === detailRound);
+      box.append(el("h2", "Smoke rounds"));
+      box.append(el("p", "Each smoke round runs the same 6 tasks on the framework of the time. Early rounds ran every group × " +
+        "1 run, to find framework problems before the campaign; mini-smokes run a few groups × 3-5 runs, to check a " +
+        "card change; round 11 runs task card × grounding card (A, G, E, H for cards v5; I, J for cards v6) × 8 " +
+        "runs. Pick a round to see its setup, what changed, and its results.", "sub"));
+      const bar = el("div", undefined, "cardpick");
+      const sel = el("select");
+      sel.setAttribute("aria-label", "Smoke round");
+      for (const x of rounds) {
+        const o = el("option", `${x.name} · ${fmtTime(x.started).split(" (")[0]}`);
+        o.value = x.id;
+        o.selected = x.id === r.id;
+        sel.append(o);
+      }
+      sel.onchange = () => { detailRound = sel.value; renderDetail(all); };
+      bar.append(sel);
+      box.append(bar);
+
+      box.append(el("h3", "All rounds at a glance"));
+      const sumRows = rounds.map((x) => {
+        const s = roundSummary(x);
+        return [x.id === r.id ? "▶ " + x.name : x.name, fmtTime(x.started).split(" (")[0],
+          rate([s.t.pass, s.t.runs]), String(s.n("format")), String(s.n("simulator") + s.n("infra")),
+          String(s.fails.length - s.n("format") - s.n("simulator") - s.n("infra")),
+          `${s.t.made_up_id_runs} / ${s.t.runs}`, { text: s.top }];
+      });
+      const st = table(["Round", "Started", "Passed", "Format fails", "Simulator / infra", "Reasoning fails",
+        "Runs with a made-up id", "Most common failure"], sumRows);
+      st.querySelectorAll("tr td:nth-child(8)").forEach((td) => (td.style.textAlign = "left"));
+      const sts = el("div", undefined, "scroll");
+      sts.append(st);
+      box.append(sts);
+      if (all.failed_rounds?.length) {
+        box.append(el("p", "Not shown (no runs): " + all.failed_rounds.map((f) => `round ${f.round} ` +
+          `(${fmtTime(f.started).split(" (")[0]}): ${f.what}`).join(" "), "sub"));
+      }
+
+      renderRunMatrices(box, all);
+
+      box.append(el("h2", r.name));
+      box.append(el("p", `Started ${fmtTime(r.started)} · ${r.minutes} min · machine ${r.machine} · code ${r.ref} · ` +
+        `job ${r.job}`, "sub"));
+      box.append(el("h3", "Framework in this round"));
+      const su = el("ul", undefined, "rules");
+      r.setup.forEach((x) => su.append(el("li", x)));
+      box.append(su);
+      box.append(el("h3", "What changed since the round before"));
+      const cu = el("ul", undefined, "rules");
+      r.changes.forEach((x) => cu.append(el("li", x)));
+      box.append(cu);
+      renderRoundBody(box, r.detail, r.id, all);
+    }
+    // Short cause names for result cells.
+    const CAUSE_SHORT = { format: "format", simulator: "simulator", infra: "infra", transfer: "handed to human",
+      process_only: "process check", wrong_write: "wrong write", rejected_unfixed: "refused write",
+      no_write: "no write", other: "other" };
+    const runDomId = (roundId, task, group, trial = 1) =>
+      `run-${roundId}-${task}-${group}-${trial}`.replace(/[^\w-]/g, "_");
+    // All runs of one (task, group) cell in a round: one run in a normal smoke round, several in a mini-smoke.
+    const cellRuns = (d, task, group) => d.runs.filter((y) => y.task === task && y.group === group);
+    const perCell = (d) => (d && d.runs_per_cell) || 1;
+    const detailOf = (roundId) => detailData?.rounds?.find((x) => x.id === roundId)?.detail;
+    // Open one run's conversation on the Smoke rounds page, switching round if needed.
+    function openSmokeRun(all, roundId, task, group, trial = 1) {
+      if (roundId !== detailRound) { detailRound = roundId; renderDetail(all); }
+      const det = document.getElementById(runDomId(roundId, task, group, trial));
+      if (!det) return;
+      det.open = true;
+      det.scrollIntoView({ behavior: "smooth", block: "start" });
+      det.classList.add("flash");
+      setTimeout(() => det.classList.remove("flash"), 1600);
+    }
+    // From the Experience cards page: open the latest round's run on the Smoke rounds page.
+    function openSmokeFromCards(task, group) {
+      goTab("Smoke rounds");
+      let tries = 0;
+      const wait = setInterval(() => {
+        if (detailData?.rounds && document.querySelector("#analysis select")) {
+          clearInterval(wait);
+          openSmokeRun(detailData, detailData.rounds[0].id, task, group);
+        } else if (++tries > 50) clearInterval(wait);
+      }, 100);
+    }
+    function goTab(name) {
+      const b = [...$("nav").children].find((x) => x.textContent.startsWith(name));
+      if (b) b.click();
+    }
+    function resultButton(r, onclick, label) {
+      const b = button(label ?? (r.passed ? "✓ pass" : "✗ " + CAUSE_SHORT[r.cause]), onclick, "linkish res " + (r.passed ? "ok" : "bad"));
+      b.title = `${r.task} · ${r.group}: ${r.passed ? "passed" : "failed: " + CAUSE_SHORT[r.cause]}` +
+        ` · ${r.student_turns} turns · ${r.tool_calls} calls — click to read the conversation`;
+      return b;
+    }
+    // Every run, task x group, one table per round (the old round-comparison view): P pass, R reasoning, F format,
+    // S simulator or infra. A cell whose pass/fail differs from the previous round is outlined (a flip).
+    const OUTCOME_LETTER = (r) => (r.passed ? "P" : r.cause === "format" ? "F" :
+      (r.cause === "simulator" || r.cause === "infra") ? "S" : "R");
+    function renderRunMatrices(box, all) {
+      box.append(el("h2", "Every run: task × group, each round"));
+      box.append(el("p", "P pass · R reasoning failure · F tool-call format failure · S simulator failure. " +
+        "The E_card column is the card; A–D are its controls; G_grounding (from round 8) gives every task the EC-GROUNDED card; " +
+        "from round 11, H_card_grounding = EC-GROUNDED + the v5 card, I_card6 = the v6 card, J_card6_grounding = EC-GROUNDED + the v6 card. " +
+        "An outlined cell passed in one round and failed in " +
+        "the round before (or the other way round): a flip. Hover for the cause; click to read the conversation.",
+        "sub"));
+      const rounds = all.rounds;
+      const prevOf = (i) => rounds.slice(i + 1).find((x) => parseInt(x.id) < parseInt(rounds[i].id));
+      rounds.forEach((rd, i) => {
+        const d = rd.detail, prev = prevOf(i);
+        const t = el("table", undefined, "matrix");
+        const tr = el("tr");
+        ["Task", "Card · kind", ...d.groups].forEach((h) => tr.append(el("th", h, h === "E_card" ? "ecol" : "")));
+        t.append(tr);
+        for (const x of d.tasks) {
+          const row = el("tr");
+          row.append(el("td", x.task, "l"), el("td", `${x.card} · ${x.kind}`, "l"));
+          for (const g of d.groups) {
+            const td = el("td", undefined, g === "E_card" ? "ecol" : "");
+            const rs = cellRuns(d, x.task, g);
+            for (const r of rs) {
+              const o = OUTCOME_LETTER(r);
+              const b = button(o, () => openSmokeRun(all, rd.id, r.task, g, r.trial), "linkish res mx " + o);
+              const pr = rs.length === 1 && prev && perCell(prev.detail) === 1 &&
+                prev.detail.runs.find((y) => y.task === x.task && y.group === g);
+              const flip = pr && pr.passed !== r.passed;
+              if (flip) b.classList.add("flip");
+              b.title = `Round ${rd.id} · ${x.task} · ${g}${rs.length > 1 ? " · run " + r.trial : ""}: ` +
+                `${r.passed ? "passed" : CAUSE_SHORT[r.cause]}` +
+                (flip ? ` (round ${prev.id}: ${pr.passed ? "passed" : CAUSE_SHORT[pr.cause]})` : "") +
+                " — click to read the conversation";
+              td.append(b);
+            }
+            if (!rs.length) td.append(el("span", "–", "muted"));
+            row.append(td);
+          }
+          t.append(row);
+        }
+        const passes = d.groups.map((g) => d.runs.filter((y) => y.group === g && y.passed).length + "/" +
+          d.runs.filter((y) => y.group === g).length);
+        const foot = el("tr");
+        foot.append(el("td", "Passed", "l"), el("td", ""));
+        d.groups.forEach((g, j) => foot.append(el("td", passes[j], g === "E_card" ? "ecol" : "")));
+        t.append(foot);
+        box.append(el("h3", `${rd.name} · ${fmtTime(rd.started).split(" (")[0]}`));
+        const sc = el("div", undefined, "scroll");
+        sc.append(t);
+        box.append(sc);
+      });
+    }
+    function renderByCard(box, d, roundId, all) {
+      box.append(el("h2", "Each card, each task, each group"));
+      box.append(el("p", "One table per card: its smoke tasks (one per row, with what changes in that version) and " +
+        "the result of every group. Click a result to read that conversation. Below each, the same cells across all " +
+        "rounds, to see whether a result is stable or flips.", "sub"));
+      const rounds = all.rounds;
+      for (const card of d.cards) {
+        const tasks = d.tasks.filter((t) => t.card === card);
+        const head = el("div", undefined, "cardhead");
+        head.append(el("h3", card));
+        const rb = button("Read this card", () => { matCard = card; goTab("Experience cards"); }, "linkish");
+        head.append(rb);
+        box.append(head);
+        const t = el("table");
+        const tr = el("tr");
+        ["Task", "Kind", "What is different in this version", ...d.groups].forEach((h) => tr.append(el("th", h)));
+        t.append(tr);
+        for (const x of tasks) {
+          const row = el("tr");
+          row.append(el("td", x.task, "l"), el("td", x.kind), el("td", x.condition || x.request, "l cond"));
+          for (const g of d.groups) {
+            const rs = cellRuns(d, x.task, g);
+            const td = el("td");
+            if (rs.length > 1) td.append(el("b", `${rs.filter((y) => y.passed).length}/${rs.length} `));
+            for (const r of rs) td.append(resultButton(r, () => openSmokeRun(all, roundId, r.task, g, r.trial),
+              rs.length > 1 ? (r.passed ? "✓" : "✗") : undefined));
+            if (!rs.length) td.append(el("span", "not run", "muted"));
+            row.append(td);
+          }
+          t.append(row);
+        }
+        const sc = el("div", undefined, "scroll");
+        sc.append(t);
+        box.append(sc);
+        // across rounds
+        const t2 = el("table", undefined, "across");
+        const tr2 = el("tr");
+        ["Across rounds", ...d.groups].forEach((h) => tr2.append(el("th", h)));
+        t2.append(tr2);
+        for (const x of tasks) {
+          const row = el("tr");
+          row.append(el("td", x.task, "l"));
+          for (const g of d.groups) {
+            const td = el("td", undefined, "l");
+            td.style.whiteSpace = "nowrap";
+            for (const rd of rounds) {
+              const rs = cellRuns(rd.detail, x.task, g);
+              if (!rs.length) continue;
+              const r = rs[0], np = rs.filter((y) => y.passed).length;
+              const b = resultButton({ ...r, passed: np * 2 > rs.length },
+                () => openSmokeRun(all, rd.id, r.task, g, r.trial),
+                rs.length > 1 ? `${rd.id} ${np}/${rs.length}` : `${rd.id} ${r.passed ? "✓" : "✗"}`);
+              b.title = `Round ${rd.id}: ` + b.title;
+              if (rd.id === roundId) b.classList.add("cur");
+              td.append(b);
+            }
+            row.append(td);
+          }
+          t2.append(row);
+        }
+        const sc2 = el("div", undefined, "scroll");
+        sc2.append(t2);
+        box.append(sc2);
+      }
+    }
+    function runDetails(r, roundId, causeName) {
+      const det = el("details", undefined, "run");
+      det.id = runDomId(roundId, r.task, r.group, r.trial);
+      const sum = el("summary");
+      sum.append(el("b", `${r.task} · ${r.group}${(r.trial || 1) > 1 || perCell(detailOf(roundId)) > 1 ? " · run " + r.trial : ""}`), el("span", ` ${r.card} · ${r.kind}` +
+        (r.passed ? "" : ` — ${causeName[r.cause]}`) + ` · ${r.student_turns} turns · ${r.tool_calls} calls · ` +
+        `${Math.round(r.seconds)} s`, "muted"));
+      det.append(sum);
+      if (!r.passed && r.wrong.length) {
+        const ul = el("ul");
+        r.wrong.forEach((w) => ul.append(el("li", w)));
+        det.append(ul);
+      }
+      const conv = el("div", undefined, "conv");
+      for (const m of r.conversation) conv.append(el("div", m.text, "m " + m.who));
+      det.append(conv);
+      return det;
+    }
+    function renderRoundBody(box, d, roundId, all) {
+      const t = d.totals, fails = t.runs - t.pass;
+      const nFail = (k) => d.runs.filter((x) => !x.passed && x.cause === k).length;
+      const envFails = nFail("format") + nFail("simulator") + nFail("infra");
+      const nGroup = Math.round(t.runs / d.groups.length);
+      box.append(el("h2", "Results"));
+      const k = perCell(d);
+      box.append(el("p", `${t.runs} runs (${d.tasks.length} tasks × ${d.groups.length} groups × ${k} run${k > 1 ? "s" : ""}). ` +
+        (k > 1 ? `${k} runs per cell, so a group's pass count per task can be compared, though ${k} runs is still few.` :
+          "One run per cell: the cuts show where and how the student fails, not a difference between groups."), "sub"));
+      const tiles = el("div", undefined, "tiles");
+      for (const [label, v, sub] of [
+        ["Runs passed", `${t.pass} / ${t.runs}`, `${Math.round((100 * t.pass) / t.runs)}%`],
+        ["End state right (DB check)", `${t.db_right} / ${t.runs}`, `${t.db_right_but_failed} of them failed another check`],
+        ["Failed runs", fails, envFails ? `${fails - envFails} reasoning · ${nFail("format")} format · ` +
+          `${nFail("simulator") + nFail("infra")} simulator/infra` : "all reasoning failures"],
+        ["Runs using a made-up id", `${t.made_up_id_runs} / ${t.runs}`, `${t.template_id_runs.length} copied the template example #W0000000`],
+      ]) {
+        const x = el("div", undefined, "tile");
+        x.append(el("small", label), el("b", String(v)), el("span", sub, "delta"));
+        tiles.append(x);
+      }
+      box.append(tiles);
+
+      // strict pass and end state side by side (Jay, 2026-12-18): a process slip should not hide a right decision
+      box.append(el("h2", "Strict pass and end state, per task and group"));
+      box.append(el("p", "Each cell: strict passes · runs with the right end state (DB) · runs. Strict = DB right and a " +
+        "clean process (no failed or unconfirmed write, no id the agent never read, and so on).", "sub"));
+      const tasksIn = [...new Set(d.runs.map((x) => x.task))].sort();
+      const sd = (rs) => `${rs.filter((x) => x.passed).length} · ${rs.filter((x) => x.db_right).length} · ${rs.length}`;
+      box.append(table(["Task", ...d.groups], [
+        ...tasksIn.map((tk) => [tk, ...d.groups.map((g) => sd(d.runs.filter((x) => x.task === tk && x.group === g)))]),
+        ["All tasks", ...d.groups.map((g) => sd(d.runs.filter((x) => x.group === g)))],
+      ]));
+
+      renderByCard(box, d, roundId, all);
+
+      box.append(el("h2", "Why the failed runs failed"));
+      box.append(el("p", `Main cause of each of the ${fails} failed runs (first match wins, in the order shown).`,
+        "sub"));
+      const c1 = el("div", undefined, "chart");
+      c1.append(causeChart(d));
+      box.append(c1);
+      box.append(el("p", ""));
+      const maxC = Math.max(...d.causes.flatMap((c) => d.groups.map((g) => d.cause_counts[c.key][g])));
+      box.append(table(["Main cause", ...d.groups], d.causes
+        .filter((c) => d.groups.some((g) => d.cause_counts[c.key][g]))
+        .map((c) => [c.name, ...d.groups.map((g) => count(d.cause_counts[c.key][g], maxC))])));
+
+      box.append(el("h2", "Which checks broke"));
+      box.append(el("p", `Runs (of about ${nGroup} per group) where each trajectory check failed. A run can break several.`,
+        "sub"));
+      const maxK = Math.max(...d.checks.flatMap((c) => d.groups.map((g) => d.check_counts[c.key][g])));
+      box.append(table(["Check that failed", ...d.groups], d.checks
+        .filter((c) => d.groups.some((g) => d.check_counts[c.key][g]))
+        .map((c) => [c.name, ...d.groups.map((g) => count(d.check_counts[c.key][g], maxK))])));
+
+      box.append(el("h2", "Passing vs failing runs"));
+      box.append(el("p", "Medians. Failing runs are about twice as long: more turns, more tokens, more time.", "sub"));
+      box.append(table(["", "Passed runs", "Failed runs"], d.profile.map((p) => [p.name, p.pass ?? "-",
+        p.fail ?? "-"])));
+
+      box.append(el("h2", "Every failed run"));
+      box.append(el("p", "What went wrong, from the trajectory checks (got vs expected). Click a run to read " +
+        "its conversation.", "sub"));
+      const causeName = Object.fromEntries(d.causes.map((c) => [c.key, c.name]));
+      const list = el("div", undefined, "runs");
+      for (const r of d.runs.filter((x) => !x.passed)) list.append(runDetails(r, roundId, causeName));
+      box.append(list);
+      box.append(el("h2", "Passed runs"));
+      const okList = el("div", undefined, "runs");
+      for (const r of d.runs.filter((x) => x.passed)) okList.append(runDetails(r, roundId, causeName));
+      box.append(okList);
+      box.append(el("h2", "Notes"));
+      const ul = el("ul", undefined, "notes");
+      d.notes.forEach((n) => ul.append(el("li", n)));
+      box.append(ul);
+    }
+    // ---- Experience cards tab (data/analysis/experience_materials.json, built by tools/review/experience_materials.py) ----
+    let materialsData = null, matCard = null;
+    function field(label, text) {
+      const d = el("div", undefined, "field");
+      d.append(el("b", label), el("span", text));
+      return d;
+    }
+    function trialChips(row, citedTrials) {
+      const span = el("span");
+      span.style.whiteSpace = "nowrap";
+      row.trials.forEach((r, i) => {
+        const ok = r && r.solved;
+        const chip = el("button", r ? (ok ? "✓" : "✗") : "–", "linkish trial " + (r ? (ok ? "ok" : "bad") : "") +
+          (citedTrials?.includes(i) ? " cited" : ""));
+        chip.style.textDecoration = "none";
+        chip.title = r ? `trial ${i}: ${ok ? "solved" : "failed (" + r.attribution + ")"}${r.near_miss ? ", near-miss" : ""}` +
+          `, ${r.calls} calls, ${r.tokens} tokens — click to open` : `trial ${i}: no run`;
+        if (r) chip.onclick = () => openRun(row.task, i, materialsData.teacher_campaign);
+        span.append(chip);
+      });
+      return span;
+    }
+    function cellTable(head, rows) {
+      // rows: arrays of strings or DOM nodes
+      const t = el("table");
+      const tr = el("tr");
+      head.forEach((h) => tr.append(el("th", h)));
+      t.append(tr);
+      for (const r of rows) {
+        const row = el("tr");
+        r.forEach((c) => { const td = el("td", undefined, "l"); td.append(typeof c === "string" ? c : c); row.append(td); });
+        t.append(row);
+      }
+      const box = el("div", undefined, "scroll");
+      box.append(t);
+      return box;
+    }
+    function taskLink(task) {
+      const b = button(task, () => openTask(task), "linkish");
+      b.title = "Open this task's definition";
+      return b;
+    }
+    function renderSource(box, d, c) {
+      const s = c.source, t = s.teacher, h = t.tasks_by_solved, cov = s.coverage;
+      box.append(el("h2", "Where this card comes from"));
+      box.append(el("p", `Themes covered: ${s.themes.join("; ")}. ${d.teacher_note} Click ✓/✗ to open that run, ` +
+        "or a task name to open its definition. An outlined chip is a run the card cites.", "sub"));
+      const tiles = el("div", undefined, "tiles");
+      for (const [label, v, sub] of [
+        ["Train tasks with these themes", cov.train_tasks, `of ${cov.all_train} train tasks; ${cov.with_teacher_runs} have teacher runs`],
+        ["Teacher runs solved", `${t.solved} / ${t.runs}`, `${Math.round((100 * t.solved) / t.runs)}% of runs`],
+        ["Tasks solved in all 3 runs", `${h["3"]} / ${cov.with_teacher_runs}`, `2 of 3: ${h["2"]} · 1 of 3: ${h["1"]} · none: ${h["0"]}`],
+        ["Solved runs with a near-miss", t.near_miss_runs, "solved, but a process flag fired"],
+        ["Median effort per run", `${t.median_calls} calls`, `${Math.round(t.median_tokens).toLocaleString()} agent tokens`],
+        ...(c.student_smoke ? [["Student smoke, this card", `${c.student_smoke.all[0]} / ${c.student_smoke.all[1]}`,
+          `${Object.keys(c.student_smoke).filter((g) => g !== "all").map((g) => `${g[0]} ${c.student_smoke[g].join("/")}`).join(" · ")} (${d.smoke_round})`]] : []),
+      ]) {
+        const x = el("div", undefined, "tile");
+        x.append(el("small", label), el("b", String(v)), el("span", sub, "delta"));
+        tiles.append(x);
+      }
+      box.append(tiles);
+
+      box.append(el("h3", "Coverage by theme"));
+      box.append(table(["Theme", "Train tasks", "With teacher runs"], s.by_theme.map((x) => [x.theme,
+        String(x.tasks), String(x.with_teacher_runs)])));
+
+      box.append(el("h3", `Runs the card is built on (${s.sources.length} tasks)`));
+      box.append(el("p", "Each task's three teacher runs; the card cites the outlined ones, for the reason given.", "sub"));
+      box.append(cellTable(["Task", "Teacher runs #0 #1 #2", "How the card uses it"], s.sources.map((r) => {
+        const ul = el("ul", undefined, "rules");
+        r.uses.forEach((u) => { const li = el("li"); li.append(el("b", "#" + u.trial + " "), el("span", [].concat(u.how).join("; "))); ul.append(li); });
+        return [taskLink(r.task), trialChips(r, r.uses.map((u) => u.trial)), ul];
+      })));
+
+      box.append(el("h3", `Teacher failures on this card's tasks (${s.failed.length} runs)`));
+      if (s.failed.length) {
+        box.append(el("p", "Cause checked by hand (data/analysis/card_coverage_and_failures.md). Agent = a mistake " +
+          "the card should prevent; Simulator / Task = not the agent's fault.", "sub"));
+        box.append(cellTable(["Run", "Whose fault", "What happened", "Card lesson", "In the card?"], s.failed.map((f) => {
+          const b = button(`${f.task} #${f.trial}`, () => openRun(f.task, f.trial, d.teacher_campaign), "linkish");
+          return [b, f.by, f.cause || f.attribution, f.lesson || "-", f.in_card || "-"];
+        })));
+      } else box.append(el("p", "None.", "sub"));
+
+      box.append(el("h3", `Tasks the teacher did not solve in all 3 runs (${s.unstable.length})`));
+      if (s.unstable.length)
+        box.append(cellTable(["Task", "Runs #0 #1 #2", "Solved", "Themes"], s.unstable.map((r) =>
+          [taskLink(r.task), trialChips(r, []), `${r.solved} of 3`, r.themes.join("; ")])));
+      else box.append(el("p", "None: every task was solved 3/3.", "sub"));
+
+      if (s.near_miss.length) {
+        box.append(el("h3", `Solved runs with a near-miss (${s.near_miss.length})`));
+        box.append(el("p", "Reward 1, but a process flag fired: a write without an explicit yes, a transfer, a tool " +
+          "error, a self-correction or an extra write. The reward hides these.", "sub"));
+        box.append(cellTable(["Run", "Flags"], s.near_miss.map((n) => [button(`${n.task} #${n.trial}`,
+          () => openRun(n.task, n.trial, d.teacher_campaign), "linkish"), n.flags.join(", ") || "near-miss"])));
+      }
+    }
+    function renderMaterials(d) {
+      const box = $("#analysis");
+      box.replaceChildren(el("div", undefined, "tip"));
+      const n = d.counts;
+      box.append(el("h2", d.title));
+      box.append(el("p", `Rules and evidence: deck ${d.deck}, last revised ${d.deck_revised}. The student gets ` +
+        `${d.deck_student || d.deck} (the same rules, shorter and plainer; the E text below). ${n.cards} cards, each with 12 controlled ` +
+        `tasks (4 base scenarios × direct / adapt / not_apply). Task 5 uses ${d.campaign_cards.length} of them ` +
+        `(${d.campaign_cards.join(", ")}): ${n.campaign_tasks} tasks × 5 groups × ${n.trials} runs = ` +
+        `${n.campaign_tasks * 5 * n.trials} student runs. Smoke uses ${n.smoke_tasks} of those tasks; the teacher ` +
+        `reference uses ${n.teacher_tasks}.`, "sub"));
+      box.append(el("h2", "The groups"));
+      box.append(el("p", "Every group runs with the full base policy and the same shared fixes; B–E, G and I add one text " +
+        "under the same <notes> label, matched to the task's card; H and J add the grounding card, a blank line and " +
+        "the task card. The text below is exactly what the student gets.",
+        "sub"));
+      box.append(table(["Group", "What is added"], d.groups.map((g) => [g.label, { text: g.about }])));
+      box.querySelectorAll("table td:nth-child(2)").forEach((td) => (td.style.textAlign = "left"));
+
+      box.append(el("h2", "All cards"));
+      box.append(el("p", "Length of each group's text in words, so you can see the controls are of comparable size.",
+        "sub"));
+      box.append(el("p", d.teacher_note + " Student = the latest smoke round (" + d.smoke_round + "); too few " +
+        "runs to rank cards.", "sub"));
+      const pct = (a, b) => (b ? Math.round((100 * a) / b) + "%" : "-");
+      const at = table(["Card", "In Task 5", "Theme", "Train tasks covered", "Teacher tasks", "Teacher runs solved",
+        "3/3", "2/3", "1/3", "0/3", "Teacher failed runs", "Student smoke (all groups)", "B words", "C words",
+        "D words", ...d.groups.slice(4).map((g) => g.group + " words")], d.cards.map((c) => {
+        const s = c.source, t = s.teacher, h = t.tasks_by_solved, st = c.student_smoke;
+        return [c.id, c.in_task5 ? "yes" : "not this round", { text: c.theme }, String(s.coverage.train_tasks),
+          String(s.coverage.with_teacher_runs), { text: `${t.solved}/${t.runs} (${pct(t.solved, t.runs)})` },
+          rate([h["3"], s.coverage.with_teacher_runs]), String(h["2"]), String(h["1"]), String(h["0"]),
+          String(s.failed.length), st ? rate(st.all) : "-", ...c.materials.slice(1).map((m) => (m.pending ? "pending" : String(m.words)))];
+      }));
+      const ats = el("div", undefined, "scroll");
+      ats.append(at);
+      box.append(ats);
+
+      matCard = matCard || d.cards[0].id;
+      const pick = el("div", undefined, "cardpick");
+      for (const c of d.cards) {
+        const b = button(c.id + (c.in_task5 ? "" : " (not in Task 5)"), () => { matCard = c.id; renderMaterials(d);
+          document.getElementById("card-top")?.scrollIntoView(); });
+        b.setAttribute("aria-pressed", String(c.id === matCard));
+        pick.append(b);
+      }
+      const top = el("h2", "Card");
+      top.id = "card-top";
+      box.append(top, pick);
+      const c = d.cards.find((x) => x.id === matCard);
+
+      box.append(el("h2", `${c.id}: ${c.title}`));
+      box.append(el("p", `Theme: ${c.theme}` + (c.replaces ? ` · replaces ${c.replaces}` : "") +
+        (c.in_task5 ? " · in the Task 5 campaign" : " · built and checked, not in this Task 5 round"), "sub"));
+      box.append(field("When to use", c.when_to_use), field("Not for", c.not_for));
+      if (c.examples.applies) box.append(field("Example where it applies", c.examples.applies));
+      if (c.examples.does_not_apply) box.append(field("Example where it does not", c.examples.does_not_apply));
+      box.append(field("Why it works (mechanism)", c.mechanism));
+      for (const sec of c.rules) {
+        box.append(el("h3", sec.section));
+        const ul = el("ul", undefined, "rules");
+        for (const r of sec.rules) {
+          const li = el("li");
+          li.append(el("b", r.id + " "), el("span", r.text));
+          if (r.when) li.append(el("div", "When: " + r.when, "when"));
+          ul.append(li);
+        }
+        box.append(ul);
+      }
+      const cases = Object.entries(c.cases || {});
+      if (cases.length) {
+        box.append(el("h3", `Training runs it was distilled from (${cases.length})`));
+        const ul = el("ul", undefined, "rules");
+        cases.forEach(([k, v]) => { const li = el("li"); li.append(el("b", k + " "), el("span", v)); ul.append(li); });
+        box.append(ul);
+      }
+      if (c.gaps) box.append(field("Known gaps", c.gaps));
+
+      renderSource(box, d, c);
+
+      box.append(el("h2", "What each group is given for this card"));
+      box.append(el("p", "Click a group to read its text. A adds nothing.", "sub"));
+      const mats = el("div", undefined, "runs");
+      for (const m of c.materials) {
+        const det = el("details", undefined, "run");
+        det.open = m.group === "E";
+        const sum = el("summary");
+        sum.append(el("b", m.label), el("span", ` ${m.about} · ` + (m.pending ? "not generated yet" : `${m.words} words`),
+          "muted"));
+        det.append(sum, el("pre", m.pending ? "(not generated yet: scripts/build_controls_v4.py --call-deepseek --only " +
+          c.id + ")" : m.text || "(nothing added)", "mat"));
+        mats.append(det);
+      }
+      box.append(mats);
+
+      box.append(el("h2", `The ${c.tasks.length} controlled tasks`));
+      box.append(el("p", "Rows are the base scenarios; each is varied three ways. " + d.kinds.map((k) =>
+        `${k}: ${d.kind_names[k]}`).join("; ") + ". Badges: smoke = in the 6-task smoke set; teacher = in the " +
+        "12-task teacher reference.", "sub"));
+      const grid = el("table");
+      const hr = el("tr");
+      ["Scenario", ...d.kinds].forEach((h) => hr.append(el("th", h)));
+      grid.append(hr);
+      for (const s of c.scenarios) {
+        const tr = el("tr");
+        tr.append(el("td", s, "l"));
+        for (const k of d.kinds) {
+          const t = c.tasks.find((x) => x.scenario === s && x.kind === k);
+          const td = el("td", undefined, "task");
+          if (t) {
+            td.append(el("b", t.id));
+            if (t.in_smoke) td.append(el("span", "smoke", "badge"));
+            if (t.in_teacher) td.append(el("span", "teacher", "badge"));
+            td.append(el("div", t.condition));
+          }
+          tr.append(td);
+        }
+        grid.append(tr);
+      }
+      const sc = el("div", undefined, "scroll");
+      sc.append(grid);
+      box.append(sc);
+
+      box.append(el("h3", "Each task in full"));
+      const list = el("div", undefined, "runs");
+      for (const t of c.tasks) {
+        const det = el("details", undefined, "run");
+        const sum = el("summary");
+        sum.append(el("b", t.id), el("span", ` ${t.kind} · ${t.condition}`, "muted"));
+        det.append(sum);
+        det.append(field("Customer's request", t.request), field("How the simulated customer behaves",
+          t.customer_script), field("What the customer knows", t.known_info), field("Expected end state",
+          t.expected));
+        const w = field("Reference writes (scoring compares the end state and this set of writes)", "");
+        t.reference_writes.forEach((x) => w.append(el("div", x, "mono")));
+        if (!t.reference_writes.length) w.append(el("div", "none: the right outcome is to make no change"));
+        det.append(w);
+        if (t.dependencies) det.append(field("Must happen first", t.dependencies));
+        if (t.wrong_strategies.length) det.append(field("Wrong strategies the scorer catches",
+          t.wrong_strategies.join("; ")));
+        det.append(field("Base task and why it exists", `${t.base_task} · ${t.source}`));
+        if (t.smoke) {
+          const f = field(`Latest smoke result (${d.smoke_round}; click to read the conversation)`, "");
+          for (const [g, v] of Object.entries(t.smoke)) {
+            if (v === null || v === undefined) continue;
+            const [np, n] = Array.isArray(v) ? v : [v ? 1 : 0, 1];
+            const ok = np * 2 > n;
+            const b = button(n > 1 ? `${g} ${np}/${n}` : `${g} ${ok ? "✓" : "✗"}`, () => openSmokeFromCards(t.id, g),
+              "linkish res " + (ok ? "ok" : "bad"));
+            f.append(b);
+          }
+          det.append(f);
+        }
+        list.append(det);
+      }
+      box.append(list);
+    }
+    async function showMaterials() {
+      try {
+        materialsData = materialsData || (await get("/api/experience-materials"));
+        renderMaterials(materialsData);
+      } catch (e) {
+        $("#analysis").textContent = "Could not load the experience cards: " + e.message;
+      }
+    }
+    async function showDetail() {
+      try {
+        detailData = detailData || (await get("/api/smoke-detail"));
+        if (!detailData.rounds) detailData = { rounds: [{ id: "1", name: detailData.title, started: "", minutes: "-",
+          machine: "-", ref: "-", job: "-", setup: [], changes: [], detail: detailData }] };
+        renderDetail(detailData);
+      } catch (e) {
+        $("#analysis").textContent = "Could not load the smoke detail: " + e.message;
+      }
+    }
+    get("/api/items")
+      .then((data) => {
+        all = items = data.items;
+        $("#warning").textContent = data.warnings.join(" · ");
+        populate();
+        render();
+      })
+      .catch((e) => ($("#detail").textContent = e.message));
+  </script>
+</html>

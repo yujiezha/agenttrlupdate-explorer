@@ -1,0 +1,2752 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Retail research explorer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f5f0;
+      color: #202c30;
+      font:
+        15px/1.55 "Inter",
+        system-ui,
+        sans-serif;
+    }
+    header {
+      background: #193b3c;
+      color: white;
+      padding: 24px max(4vw, 20px);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    header b {
+      border: 1px solid #87a29b;
+      color: #d2f2da;
+      padding: 3px 11px;
+      font:
+        25px Georgia,
+        serif;
+    }
+    h1 {
+      font:
+        normal clamp(24px, 3vw, 36px) Georgia,
+        serif;
+      margin: 0;
+    }
+    main {
+      max-width: 1640px;
+      margin: auto;
+      padding: 24px 4vw;
+    }
+    nav,
+    .filters,
+    .pager {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      color: inherit;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button {
+      background: white;
+      border: 1px solid #ccd3cf;
+      padding: 7px 12px;
+      border-radius: 5px;
+    }
+    button:hover,
+    button:focus-visible {
+      border-color: #197468;
+    }
+    button[aria-pressed="true"],
+    .record.selected {
+      background: #def0e8;
+      border-color: #367969;
+      color: #164b40;
+    }
+    nav button {
+      font-weight: 600;
+    }
+    .filters {
+      margin: 20px 0;
+      gap: 10px;
+    }
+    input,
+    select {
+      background: white;
+      border: 1px solid #bfcac4;
+      border-radius: 5px;
+      padding: 10px;
+    }
+    input {
+      flex: 1;
+      min-width: 180px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(260px, 32%) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .panel {
+      background: white;
+      border: 1px solid #d9ded9;
+      border-radius: 8px;
+      padding: 18px;
+      min-width: 0;
+    }
+    .record {
+      display: block;
+      text-align: left;
+      width: 100%;
+      margin: 6px 0;
+      padding: 11px 13px;
+      overflow-wrap: anywhere;
+    }
+    .record strong {
+      display: block;
+    }
+    .meta,
+    small {
+      color: #51645d;
+      font-size: 12px;
+    }
+    .pager {
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+    }
+    .pager button:disabled {
+      opacity: 0.35;
+    }
+    h2 {
+      font:
+        normal 26px/1.25 Georgia,
+        serif;
+      overflow-wrap: anywhere;
+    }
+    h3 {
+      font-size: 16px;
+      margin: 16px 0 5px;
+    }
+    #list .group {
+      margin: 12px 4px 4px;
+      font-size: 12px;
+      text-transform: none;
+      color: var(--muted, #666);
+    }
+    .tag {
+      font-size: 12px;
+      background: #eff2ed;
+      border-radius: 3px;
+      padding: 3px 7px;
+      display: inline-block;
+      margin: 3px;
+    }
+    .source {
+      font: 12px monospace;
+      overflow-wrap: anywhere;
+      color: #53685d;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: #f4f6f3;
+      padding: 12px;
+      font:
+        13px/1.6 ui-monospace,
+        monospace;
+      max-height: 56vh;
+      overflow: auto;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      padding: 7px 0;
+    }
+    details {
+      border-top: 1px solid #e0e5df;
+      margin-top: 9px;
+    }
+    .turn {
+      border-left: 3px solid #85ad9a;
+      padding: 5px 12px;
+      margin: 10px 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .link {
+      font-size: 13px;
+      margin: 3px;
+    }
+    .warn {
+      font-size: 12px;
+      color: #765125;
+      overflow-wrap: anywhere;
+    }
+    .record:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    button:focus-visible {
+      outline: 2px solid #007163;
+      outline-offset: 2px;
+    }
+    @media (max-width: 750px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .panel {
+        padding: 13px;
+      }
+      main {
+        padding: 16px;
+      }
+      .record {
+        padding: 6px;
+      }
+      header {
+        padding: 15px;
+      }
+    }
+        .muted { color: #5b6662; font-size: 0.92em; margin-top: -0.4em; }
+    #analysis { display: none; }
+    #analysis h2 { font: normal 22px Georgia, serif; margin: 28px 0 6px; }
+    #analysis .sub { color: #5b6662; margin: 0 0 12px; max-width: 980px; }
+    #analysis .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    #analysis .tile { background: #fff; border: 1px solid #e3e1d8; border-radius: 8px; padding: 12px 14px; }
+    #analysis .tile b { display: block; font-size: 26px; font-weight: 600; }
+    #analysis .tile small { color: #5b6662; }
+    #analysis .tile .delta { color: #5b6662; font-size: 0.9em; }
+    #analysis .chart { background: #fff; border: 1px solid #e3e1d8; border-radius: 8px; padding: 12px; max-width: 980px; }
+    #analysis svg text { font: 12px system-ui, sans-serif; fill: #191919; }
+    #analysis svg .axis { fill: #666; }
+    #analysis .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: #444; margin: 4px 0 8px; }
+    #analysis .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+    #analysis table { border-collapse: collapse; background: #fff; font-size: 13px; }
+    #analysis th, #analysis td { border: 1px solid #e3e1d8; padding: 5px 9px; text-align: center; }
+    #analysis th { background: #eef0ea; font-weight: 600; }
+    #analysis td.l { text-align: left; }
+    #analysis .runs { max-width: 1100px; }
+    #analysis details.run { background: #fff; border: 1px solid #e3e1d8; border-radius: 8px; margin: 6px 0; padding: 6px 12px; }
+    #analysis details.run summary { cursor: pointer; }
+    #analysis details.run ul { margin: 6px 0; padding-left: 20px; font-size: 13px; }
+    #analysis .conv { border-top: 1px solid #e3e1d8; margin-top: 6px; padding-top: 6px; font-size: 13px; }
+    #analysis .conv .m { margin: 3px 0; padding: 4px 8px; border-radius: 6px; white-space: pre-wrap; word-break: break-word; }
+    #analysis .conv .student { background: #eef4fc; }
+    #analysis .conv .customer { background: #f4f1ea; }
+    #analysis .conv .call, #analysis .conv .result { font: 12px ui-monospace, monospace; color: #444; background: #fafaf7; }
+    #analysis .conv .m::before { font-weight: 600; margin-right: 6px; }
+    #analysis .conv .student::before { content: "Student"; }
+    #analysis .conv .customer::before { content: "Customer"; }
+    #analysis .conv .call::before { content: "→ call"; }
+    #analysis .conv .result::before { content: "← result"; }
+    #analysis .scroll { overflow-x: auto; max-width: 100%; }
+    #analysis ul.notes { max-width: 980px; padding-left: 20px; }
+    #analysis ul.notes li { margin-bottom: 6px; }
+    #analysis .tip { position: fixed; pointer-events: none; background: #193b3c; color: #fff; padding: 5px 9px;
+      border-radius: 6px; font-size: 12px; display: none; z-index: 5; }
+    #analysis .cardpick { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+    #analysis .cardpick select { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid #c9c7bd; background: #fff; max-width: 100%; }
+    #analysis .cardpick button[aria-pressed="true"] { background: #193b3c; color: #fff; }
+    #analysis .field { max-width: 980px; margin: 6px 0; }
+    #analysis .field b { display: block; font-size: 13px; color: #5b6662; font-weight: 600; }
+    #analysis h3 { font-size: 15px; margin: 16px 0 4px; }
+    #analysis .src { color: #5b6662; font-size: 12px; margin: 2px 0 8px; max-width: 980px; }
+    #analysis pre { background: #fff; border: 1px solid #e3e1d8; border-radius: 8px; padding: 8px 12px; font-size: 12px; max-width: 980px; overflow-x: auto; }
+    #analysis ul.rules { max-width: 980px; padding-left: 20px; margin: 4px 0; }
+    #analysis ul.rules li { margin-bottom: 5px; }
+    #analysis ul.rules .when { color: #5b6662; font-size: 0.92em; }
+    #analysis details.run pre.mat { white-space: pre-wrap; word-break: break-word; font: 13px/1.45 ui-monospace, monospace;
+      background: #fafaf7; border-radius: 6px; padding: 8px 10px; max-height: 520px; overflow: auto; }
+    #analysis td.task { text-align: left; vertical-align: top; min-width: 220px; max-width: 360px; }
+    #analysis .badge { display: inline-block; font-size: 11px; border: 1px solid #9dc8f7; color: #1757ac;
+      border-radius: 9px; padding: 0 6px; margin-left: 4px; }
+    #analysis .mono { font: 12px ui-monospace, monospace; }
+    #analysis .linkish { background: none; border: 0; padding: 0; color: #1757ac; text-decoration: underline; cursor: pointer; font: inherit; }
+    #analysis .trial { display: inline-block; min-width: 22px; text-align: center; border-radius: 4px; margin-right: 3px; }
+    #analysis .trial.ok { background: #cce3fd; }
+    #analysis .trial.bad { background: #fde2d6; }
+    #analysis .trial.cited { outline: 2px solid #193b3c; }
+    #analysis .res { display: inline-block; border-radius: 5px; padding: 1px 7px; margin: 1px 2px; text-decoration: none; font-size: 13px; white-space: nowrap; }
+    #analysis .res.ok { background: #cce3fd; color: #0f3c73; }
+    #analysis .res.bad { background: #fde2d6; color: #7a2d0c; }
+    #analysis table.across .res { font-size: 12px; padding: 0 5px; }
+    #analysis .res.cur { outline: 2px solid #193b3c; }
+    #analysis td.cond { min-width: 260px; max-width: 420px; }
+    #analysis .cardhead { display: flex; align-items: baseline; gap: 14px; margin-top: 18px; }
+    #analysis .cardhead h3 { margin: 0; }
+    #analysis details.run.flash { box-shadow: 0 0 0 3px #f2b705; transition: box-shadow 0.3s; }
+    #analysis .res.mx { min-width: 26px; text-align: center; font-weight: 600; color: #fff; }
+    #analysis .res.mx.P { background: #2370cd; }
+    #analysis .res.mx.R { background: #8a9490; }
+    #analysis .res.mx.F { background: #e5703b; }
+    #analysis .res.mx.S { background: #f2b705; color: #0b0b0b; }
+    #analysis .res.flip { outline: 3px solid #193b3c; outline-offset: 1px; }
+    #analysis table.matrix th.ecol, #analysis table.matrix td.ecol { background: #eef5fd; }
+    header #built { margin-left: auto; font-size: 12px; color: #b9d3cb; text-align: right; }
+    .chip { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 5px; padding: 0 6px; margin-left: 6px; }
+    .chip.ok { background: #cce3fd; color: #0f3c73; }
+    .chip.bad { background: #fde2d6; color: #7a2d0c; }
+    .tcall { font: 12px ui-monospace, monospace; background: #f4f6f3; padding: 3px 7px; margin: 3px 0; overflow-wrap: anywhere; }
+    #analysis .toc { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0 10px; font-size: 13px; max-width: 980px; }
+    #analysis .toc b { color: #5b6662; font-weight: 600; }
+    #analysis .pages { max-width: 980px; padding-left: 20px; }
+    #analysis .pages li { margin-bottom: 6px; }
+    #analysis dl.gloss { max-width: 980px; display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; font-size: 14px; }
+    #analysis dl.gloss dt { font-weight: 600; }
+    #analysis dl.gloss dd { margin: 0; }
+    #analysis table.gaps td { padding: 0; }
+    #analysis table.gaps td.l { padding: 6px 10px; min-width: 250px; max-width: 420px; }
+    #analysis table.gaps td.l .muted { margin-top: 0; }
+    #analysis table.gaps th { max-width: 150px; }
+    #analysis table.gaps th.l { text-align: left; max-width: none; }
+    #analysis table.gaps td.up { font-weight: 600; color: #0f5b39; }
+    #analysis table.bytask td.l { min-width: 220px; }
+    #analysis table.bytask th { font-size: 12px; max-width: 74px; }
+    #analysis .gapcell { background: none; border: 0; border-radius: 0; width: 100%; padding: 7px 10px; line-height: 1.25; }
+    #analysis .gapcell small { color: inherit; opacity: 0.85; margin-left: 5px; white-space: nowrap; }
+    #analysis .gapcell:hover:not(:disabled) { text-decoration: underline; }
+    #analysis .gapcell:disabled { cursor: default; }
+    .gappanel { position: fixed; top: 0; right: 0; bottom: 0; width: min(780px, 100vw); overflow: auto; background: #f6f5f0; border-left: 1px solid #c9c7bd;
+      box-shadow: -8px 0 30px #0003; padding: 0 20px 30px; z-index: 10; }
+    .gappanel .gaphead { position: sticky; top: 0; background: #f6f5f0; display: flex; gap: 14px; align-items: flex-start; justify-content: space-between;
+      padding: 16px 0 8px; z-index: 1; }
+    .gappanel h2 { font: normal 21px/1.3 Georgia, serif; margin: 0; }
+    .gappanel .sub { color: #5b6662; margin: 0 0 10px; font-size: 14px; }
+    .gappanel .cardpick { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+    .gappanel select { padding: 6px 10px; max-width: 100%; }
+    .gappanel details.run { background: #fff; border: 1px solid #e3e1d8; border-radius: 8px; margin: 6px 0; padding: 4px 12px; }
+    .gappanel details.run ul { margin: 6px 0; padding-left: 20px; font-size: 13px; }
+    .gappanel .gapwhy { font-weight: 400; margin: 2px 0 0; overflow-wrap: anywhere; }
+    .gappanel .conv { border-top: 1px solid #e3e1d8; margin: 6px 0; padding-top: 8px; font-size: 13px; }
+    .gappanel .conv .m { margin: 4px 0; padding: 5px 9px; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .gappanel .conv .m::before { font-weight: 600; margin-right: 6px; }
+    .gappanel .conv .student { background: #eef4fc; }
+    .gappanel .conv .student::before { content: "Student"; }
+    .gappanel .conv .customer { background: #f4f1ea; }
+    .gappanel .conv .customer::before { content: "Customer"; }
+    .gappanel .conv .call, .gappanel .conv .result { font: 12px ui-monospace, monospace; color: #444; background: #fafaf7; }
+    .gappanel .conv .call::before { content: "→ call"; }
+    .gappanel .conv .result::before { content: "← result"; }
+    .gappanel .conv .held { background: #fff; border: 1px dashed #b98a2e; color: #5a4a22; }
+    .gappanel .conv .held::before { content: "Student's first try, held back by the harness"; }
+    .gappanel .conv .hit { box-shadow: 0 0 0 2px #f2b705; }
+    .gappanel .conv .why { background: #fff6d6; border-left: 3px solid #f2b705; padding: 5px 9px; margin: 4px 0 10px; overflow-wrap: anywhere; }
+    .gappanel .conv .think { border: 0; margin: 2px 0; color: #5b6662; }
+    .gappanel .conv .think summary { font-weight: 400; padding: 2px 0; }
+    .gappanel .conv .think div { white-space: pre-wrap; padding: 4px 9px; }
+    .gappanel .conv .linkish { background: none; border: 0; padding: 0; color: #1757ac; text-decoration: underline; }
+    .gappanel .badge { display: inline-block; font-size: 11px; border: 1px solid #e0b45c; color: #7a5410; border-radius: 9px; padding: 0 7px; margin: 0 4px 4px 0; background: #fff; }
+    </style>
+  <header>
+    <b>τ²</b>
+    <h1>Retail research explorer</h1>
+    <small id="built"></small>
+  </header>
+  <main>
+    <nav aria-label="Record types"></nav>
+    <div class="filters">
+      <input
+        id="query"
+        type="search"
+        placeholder="Search IDs, tools, rules, or record text"
+        aria-label="Search records"
+      /><select id="facet" aria-label="Filter by label"></select
+      ><select id="group" aria-label="Group by"></select>
+    </div>
+    <div class="layout">
+      <section class="panel">
+        <strong id="count" aria-live="polite"></strong>
+        <div id="list"></div>
+        <div class="pager">
+          <button id="prev">Previous</button><small id="page"></small
+          ><button id="next">Next</button>
+        </div>
+      </section>
+      <article class="panel" id="detail" aria-live="polite">
+        Loading records…
+      </article>
+    </div>
+    <section id="analysis" aria-live="polite"></section>
+    <p class="warn" id="warning"></p>
+  </main>
+  <script src="static-api.js"></script>
+<script>
+    "use strict";
+    const $ = (s) => document.querySelector(s);
+    const kinds = ["Overview", "Gaps", "Smoke rounds", "Experience cards", "SFT", "Trajectories", "Dataset", "Run status"];
+    const DETAIL = "Smoke rounds";
+    const MATERIALS = "Experience cards";
+    const SFT_TAB = "SFT";
+    const OVERVIEW = "Overview";
+    const GAPS_TAB = "Gaps";
+    const PAGE_TABS = { [OVERVIEW]: () => showOverview(), [DETAIL]: () => showDetail(),
+      [MATERIALS]: () => showMaterials(), [SFT_TAB]: () => showSft(), [GAPS_TAB]: () => showGaps() };
+    let kind = OVERVIEW,
+      items = [],
+      all = [],
+      page = 0,
+      selected = null,
+      querySeq = 0,
+      detailSeq = 0;
+    const size = 12;
+    function el(tag, text, cls) {
+      const node = document.createElement(tag);
+      if (text !== undefined) node.textContent = text;
+      if (cls) node.className = cls;
+      return node;
+    }
+    function button(label, action, cls) {
+      const node = el("button", label, cls);
+      node.onclick = action;
+      return node;
+    }
+    async function get(url) {
+      const r = await fetch(url);
+      if (!r.ok) throw Error("Could not read record (" + r.status + ")");
+      return r.json();
+    }
+    function block(parent, title, content, open = false) {
+      const d = el("details");
+      d.open = open;
+      d.append(
+        el("summary", title),
+        el(
+          "pre",
+          typeof content === "string"
+            ? content
+            : JSON.stringify(content, null, 2),
+        ),
+      );
+      parent.append(d);
+    }
+    function tabs() {
+      const nav = $("nav");
+      nav.replaceChildren();
+      for (const k of kinds) {
+        const b = button(
+          k in PAGE_TABS ? k : k + " · " + all.filter((i) => i.kind === k).length,
+          () => goTo(k),
+        );
+        b.setAttribute("aria-pressed", String(k === kind));
+        nav.append(b);
+      }
+    }
+    // The open tab lives in the address (#Smoke%20rounds), so a tab can be linked and Back returns to the last one.
+    const tabFromHash = () => {
+      let k = "";
+      try { k = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+      if (k.startsWith("run=")) return "Trajectories";
+      if (k.startsWith("gaps=")) return GAPS_TAB;  // #gaps=gap/made_up_id/untrained_none: one list of runs on the Gaps tab
+      return kinds.includes(k) ? k : null;
+    };
+    // One run can be linked: #run=<campaign>/<condition>/<task>/<trial>, e.g.
+    // #run=diag-five-groups-v1/E_card/v4ctl:ord1_adapt/2. Opening a run from the list puts its link in the address.
+    const runKey = (x) => {
+      const [task, trial] = x.title.split(" · trial ");
+      return [x.facets?.campaign, x.facets?.condition, task, trial].join("/");
+    };
+    const runFromHash = () => {
+      let k = "";
+      try { k = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+      if (!k.startsWith("run=")) return null;
+      const key = k.slice(4);
+      return all.find((i) => i.kind === "Trajectories" && runKey(i) === key) || null;
+    };
+    const runLink = (x) => "#run=" + encodeURIComponent(runKey(x)).replace(/%2F/g, "/").replace(/%3A/g, ":");
+    function goTo(k) {
+      const h = "#" + encodeURIComponent(k);
+      if (location.hash === h) selectTab(k);
+      else location.hash = h;  // the hashchange listener opens it
+    }
+    function selectTab(k) {
+      $("#gapruns")?.remove();
+      kind = k;
+      page = 0;
+      selected = null;
+      const a = k in PAGE_TABS;
+      $(".filters").style.display = a ? "none" : "";
+      $(".layout").style.display = a ? "none" : "";
+      $("#analysis").style.display = a ? "block" : "none";
+      if (a) {
+        tabs();
+        PAGE_TABS[k]();
+        return;
+      }
+      populate();
+      render();
+    }
+    window.addEventListener("hashchange", () => {
+      const r = runFromHash();
+      if (r) {
+        if (r.id !== selected) openRecord((i) => i.id === r.id);
+        return;
+      }
+      const k = tabFromHash();
+      if (k && k !== kind) selectTab(k);
+    });
+    // A short "On this page" row of links to the page's h2 sections (buttons, since the address holds the tab).
+    function toc(box, after) {
+      const heads = [...box.querySelectorAll(":scope > h2")].slice(1);
+      if (heads.length < 3) return;
+      const nav = el("div", undefined, "toc");
+      nav.append(el("b", "On this page:"));
+      for (const h of heads) nav.append(button(h.textContent.length > 48 ? h.textContent.split(":")[0] : h.textContent, () => h.scrollIntoView({ behavior: "smooth" }), "linkish"));
+      (after || box.querySelector(":scope > h2")).after(nav);
+    }
+    // Each record carries facets: {name: value or [values]}. The filter picks one name=value pair; "Group by"
+    // sorts the list into sections by one single-valued facet (origin, kind, derived from, card, campaign, ...).
+    const SEP = "\u0000";
+    const vals = (v) => (v === undefined ? [] : Array.isArray(v) ? v : [v]);
+    const ORDER = [
+      "origin", "kind", "authoring", "origin split", "v3 role", "derived from", "card",
+      "variant scenario", "variant case", "family", "level", "change", "issue", "has copies",
+      "task origin", "task kind", "task derived from", "campaign", "condition", "group", "strict", "end state",
+      "transfer kind", "scenario", "attribution",
+      "review",
+    ];
+    const rank = (n) => (ORDER.includes(n) ? ORDER.indexOf(n) : ORDER.length);
+    function facetNames(list) {
+      const names = new Set(list.flatMap((x) => Object.keys(x.facets || {})));
+      return [...names].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+    }
+    function populate() {
+      const f = $("#facet"),
+        g = $("#group"),
+        old = f.value,
+        oldGroup = g.value,
+        pool = all.filter((x) => x.kind === kind),
+        names = facetNames(pool);
+      f.replaceChildren(new Option("All labels", ""));
+      const seen = new Set([""]);
+      for (const n of names) {
+        const counts = new Map();
+        for (const x of pool)
+          for (const v of vals(x.facets?.[n]))
+            counts.set(String(v), (counts.get(String(v)) || 0) + 1);
+        // a label every record shares tells nothing; one that only some records carry still filters
+        if (counts.size < 2 && pool.every((x) => vals(x.facets?.[n]).length)) continue;
+        // one value per task ("derived from" a task id) makes a list of hundreds; it stays under "Group by"
+        if (counts.size > 40) continue;
+        const og = document.createElement("optgroup");
+        og.label = n;
+        for (const [v, c] of [...counts].sort((a, b) =>
+          a[0].localeCompare(b[0], undefined, { numeric: true }),
+        )) {
+          const o = new Option(v + " (" + c + ")", n + SEP + v);
+          og.append(o);
+          seen.add(o.value);
+        }
+        f.append(og);
+      }
+      f.value = seen.has(old) ? old : "";
+      g.replaceChildren(new Option("No grouping", ""));
+      for (const n of names)
+        if (pool.every((x) => !Array.isArray(x.facets?.[n])))
+          g.add(new Option("Group by " + n, n));
+      g.value = [...g.options].some((o) => o.value === oldGroup) ? oldGroup : "";
+    }
+    function groupOf(x) {
+      const n = $("#group").value;
+      const v = x.facets?.[n];
+      return v === undefined || v === null ? "(none)" : String(v);
+    }
+    function filtered() {
+      const [name, value] = $("#facet").value.split(SEP);
+      let rows = items.filter(
+        (x) =>
+          x.kind === kind &&
+          (!name || vals(x.facets?.[name]).map(String).includes(value)),
+      );
+      if ($("#group").value) {
+        const order = new Map(rows.map((x, i) => [x.id, i]));
+        rows = [...rows].sort((a, b) => {
+          const c = groupOf(a).localeCompare(groupOf(b), undefined, { numeric: true });
+          return c || order.get(a.id) - order.get(b.id);
+        });
+      }
+      return rows;
+    }
+    function render() {
+      tabs();
+      const rows = filtered(),
+        pages = Math.max(1, Math.ceil(rows.length / size));
+      page = Math.max(0, Math.min(page, pages - 1));
+      const slice = rows.slice(page * size, (page + 1) * size);
+      if (!slice.some((x) => x.id === selected))
+        selected = slice[0]?.id ?? null;
+      $("#count").textContent = rows.length + " matching records";
+      $("#page").textContent = page + 1 + " / " + pages;
+      $("#prev").disabled = !page;
+      $("#next").disabled = page + 1 >= pages;
+      const list = $("#list"),
+        grouping = $("#group").value,
+        sizes = new Map();
+      if (grouping) for (const x of rows) sizes.set(groupOf(x), (sizes.get(groupOf(x)) || 0) + 1);
+      list.replaceChildren();
+      let last = null;
+      for (const x of slice) {
+        if (grouping && groupOf(x) !== last) {
+          last = groupOf(x);
+          list.append(el("h3", last + " · " + sizes.get(last), "group"));
+        }
+        const b = button(
+          "",
+          () => {
+            selected = x.id;
+            if (x.kind === "Trajectories") history.replaceState(null, "", runLink(x));
+            render();
+          },
+          "record" + (selected === x.id ? " selected" : ""),
+        );
+        const head = el("strong", x.title);
+        const att = x.kind === "Trajectories" && x.facets?.attribution;
+        if (att) head.append(el("span", (att === "success" ? "✓ " : "✗ ") + att.replace(/_/g, " "),
+          "chip " + (att === "success" ? "ok" : "bad")));
+        b.append(head, el("small", x.tags.join(" · ")));
+        list.append(b);
+      }
+      show(selected);
+    }
+    // Leave a page tab and open one record (used by the Experience cards page to link runs and tasks).
+    function openRecord(match) {
+      const x = all.find(match);
+      if (!x) return;
+      $("#gapruns")?.remove();
+      $(".filters").style.display = "";
+      $(".layout").style.display = "";
+      $("#analysis").style.display = "none";
+      jump(x);
+    }
+    const openRun = (task, trial, campaign) => openRecord((i) => i.kind === "Trajectories" &&
+      i.title === `${task} · trial ${trial}` && (!campaign || i.facets.campaign === campaign));
+    const openTask = (task) => openRecord((i) => i.kind === "Dataset" && (i.title === task || i.title.startsWith(task + " ")));
+    async function jump(x) {
+      ++querySeq;
+      $("#query").value = "";
+      items = all;
+      kind = x.kind;
+      history.pushState(null, "", x.kind === "Trajectories" ? runLink(x) : "#" + encodeURIComponent(kind));
+      $("#facet").value = "";
+      $("#group").value = "";
+      populate();
+      page = Math.floor(filtered().findIndex((y) => y.id === x.id) / size);
+      selected = x.id;
+      render();
+      $("#detail").scrollIntoView({ block: "nearest" });
+    }
+    async function show(id) {
+      const token = ++detailSeq,
+        box = $("#detail");
+      box.replaceChildren();
+      if (id === null) {
+        box.textContent =
+          "No matching records. Try another term or clear the filter.";
+        return;
+      }
+      const item = all.find((x) => x.id === id);
+      box.append(
+        el("div", item.kind, "meta"),
+        el("h2", item.title),
+        el("div", item.source, "source"),
+      );
+      for (const t of item.tags) box.append(el("span", t, "tag"));
+      try {
+        const data = await get("/api/item/" + id);
+        if (token !== detailSeq) return;
+        if (data.links.length) {
+          const rel = el("details");
+          rel.open = data.links.length <= 6;
+          rel.append(
+            el("summary", "Related records (" + data.links.length + ")"),
+          );
+          for (const l of data.links)
+            rel.append(
+              button(
+                l.label + " · " + l.item.title,
+                () => jump(l.item),
+                "link",
+              ),
+            );
+          box.append(rel);
+        }
+        const body = data.body;
+        if (item.kind === "Trajectories") {
+          const ep = body.Episode;
+          box.append(
+            el("h3", "Outcome"),
+            el(
+              "p",
+              "Reward " +
+                (ep.reward?.reward ?? "unknown") +
+                " (DB " + (ep.reward?.reward_db ?? "?") + ")" +
+                " · " +
+                ep.termination_reason +
+                " · " +
+                (ep.training?.eligible?.v3
+                  ? "eligible for v3 training"
+                  : "ineligible for v3 training"),
+            ),
+          );
+          if (ep.diagnosis) {
+            const g = ep.diagnosis;
+            box.append(el("p", "Task 5 diagnosis: group " + g.group + " · strict " + (g.strict ? "pass" : "fail") +
+              " · end state " + (g.end_state_right ? "right" : "wrong") + " · " + g.kind + " · " + (g.card || "no card") +
+              (g.label ? " · failure label " + g.label : "")));
+          }
+          if (ep.evaluation) {
+            const g = ep.evaluation;
+            box.append(el("p", g.label + ": group " + g.group + " · strict " + (g.strict ? "pass" : "fail") +
+              " · end state " + (g.end_state_right ? "right" : "wrong") + " · " + g.kind + " · " + g.card +
+              (g.judge_failed ? " · reply judge call failed (counted as a fail)" : "")));
+          }
+          const link = el("a", "Link to this run");
+          link.href = runLink(item);
+          const lp = el("p", undefined, "muted");
+          lp.append(link);
+          box.append(lp);
+          if (body["SFT compliance review"])
+            block(box, "SFT compliance review", body["SFT compliance review"]);
+          block(box, "Usage and timing", ep.cost);
+          if (body["Recorded turns"]?.length) {
+            const turns = el("details");
+            turns.open = true;
+            turns.append(
+              el(
+                "summary",
+                "Conversation · " + body["Recorded turns"].length + " turns",
+              ),
+            );
+            for (const msg of body["Recorded turns"]) {
+              const turn = el("div", undefined, "turn");
+              turn.append(el("strong", msg.role));
+              if (msg.placeholder) turn.append(el("div", "Empty reply replaced by the harness; what the model wrote is under Reasoning.", "muted"));
+              if (msg.reasoning) block(turn, "Reasoning", msg.reasoning);
+              if (msg.content !== null && msg.content !== undefined && msg.content !== "")
+                turn.append(el("div", typeof msg.content === "string" ? msg.content : JSON.stringify(msg.content)));
+              if (msg.tool_calls?.length) {
+                for (const c of msg.tool_calls)
+                  turn.append(el("div", "→ " + c.name + "(" + JSON.stringify(c.arguments ?? {}) + ")", "tcall"));
+                block(turn, "Tool calls (raw)", msg.tool_calls);
+              }
+              turns.append(turn);
+            }
+            box.append(turns);
+          }
+          if (body.Transcript)
+            block(
+              box,
+              "Saved transcript",
+              body.Transcript,
+              !body["Recorded turns"]?.length,
+            );
+          block(box, "Episode manifest", ep);
+        } else if (item.kind === "Cards") {
+          const names = {
+            ground: "Ground parameters",
+            target: "Match the target",
+            dependency: "Dependency",
+            exceptions: "Uncertainty and exceptions",
+          };
+          box.append(
+            el("h3", "When to use"),
+            el("p", body.when_to_use),
+            el("p", "Not for: " + (body.not_for || "-"), "muted"),
+            ...(body.examples
+              ? [
+                  el("p", "Applies: " + body.examples.applies, "muted"),
+                  el("p", "Does not apply: " + body.examples.does_not_apply, "muted"),
+                ]
+              : []),
+            el("h3", "Mechanism"),
+            el("p", body.mechanism),
+          );
+          for (const [group, rules] of Object.entries(body.rules)) {
+            box.append(el("h3", names[group] || group));
+            for (const rule of rules) {
+              const p = el("p");
+              p.append(
+                el("strong", rule.id + " " + (rule.kind ? "(" + rule.kind + ") " : "")),
+                document.createTextNode(rule.text + " "),
+                el("span", rule.evidence, "tag"),
+              );
+              box.append(p, el("p", "Applies when: " + rule.when, "muted"));
+              const s = rule.source || {};
+              const lines = [];
+              if (s.policy_lines?.length) lines.push("Policy lines: " + s.policy_lines.join(", "));
+              if (s.tool) lines.push("Tool: " + s.tool);
+              if (s.runs?.length) lines.push("Runs: " + s.runs.join(", "));
+              if (s.counter_runs?.length) lines.push("Counter-runs: " + s.counter_runs.join(", "));
+              if (lines.length) block(box, "Source for " + rule.id, lines.join("\n"));
+            }
+          }
+          if (body.cases) {
+            box.append(el("h3", "Cases"));
+            for (const [k, v] of Object.entries(body.cases))
+              box.append(el("p", k + ": " + v));
+          }
+          if (body.gaps) box.append(el("h3", "What the runs do not show"), el("p", body.gaps));
+          block(box, "Complete card (JSON)", body);
+        } else if (typeof body === "string") {
+          box.append(el("pre", body));
+        } else {
+          for (const [k, v] of Object.entries(body)) {
+            if (v != null)
+              block(
+                box,
+                k,
+                v,
+                item.kind === "Run status" ||
+                  k === "Task definition" ||
+                  k === "messages",
+              );
+          }
+        }
+      } catch (e) {
+        if (token === detailSeq) box.append(el("p", e.message));
+      }
+    }
+    async function search() {
+      const seq = ++querySeq;
+      try {
+        const data = await get(
+          "/api/items?q=" + encodeURIComponent($("#query").value),
+        );
+        if (seq !== querySeq) return;
+        items = data.items;
+        page = 0;
+        populate();
+        render();
+      } catch (e) {
+        if (seq === querySeq) $("#warning").textContent = e.message;
+      }
+    }
+    $("#facet").onchange = $("#group").onchange = () => {
+      page = 0;
+      render();
+    };
+    $("#prev").onclick = () => {
+      page--;
+      render();
+    };
+    $("#next").onclick = () => {
+      page++;
+      render();
+    };
+    let timer;
+    $("#query").oninput = () => {
+      ++querySeq;
+      clearTimeout(timer);
+      timer = setTimeout(search, 160);
+    };
+    // ---- Smoke rounds tab (data/analysis/smoke_detail.json, built by tools/review/smoke_detail.py --rounds) ----
+    const NS = "http://www.w3.org/2000/svg";
+    function svgEl(tag, attrs, text) {
+      const n = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+      if (text !== undefined) n.textContent = text;
+      return n;
+    }
+    function tipOn(node, text) {
+      const tip = $("#analysis .tip");
+      node.addEventListener("mousemove", (e) => {
+        tip.textContent = text;
+        tip.style.display = "block";
+        tip.style.left = e.clientX + 12 + "px";
+        tip.style.top = e.clientY + 12 + "px";
+      });
+      node.addEventListener("mouseleave", () => (tip.style.display = "none"));
+    }
+    function legend(entries) {
+      const d = el("div", undefined, "legend");
+      for (const [name, color] of entries) {
+        const s = el("span");
+        const i = el("i");
+        i.style.background = color;
+        s.append(i, name);
+        d.append(s);
+      }
+      return d;
+    }
+    function table(head, rows) {
+      const t = el("table");
+      const tr = el("tr");
+      head.forEach((h) => tr.append(el("th", h)));
+      t.append(tr);
+      for (const r of rows) {
+        const row = el("tr");
+        r.forEach((c, i) => {
+          const td = el("td", c.text !== undefined ? c.text : c, i === 0 ? "l" : "");
+          if (c.bg) {
+            td.style.background = c.bg;
+            td.style.color = c.ink || "#191919";
+          }
+          if (c.title) td.title = c.title;
+          row.append(td);
+        });
+        t.append(row);
+      }
+      const w = el("div", undefined, "scroll");
+      w.append(t);
+      return w;
+    }
+    // One horizontal stacked bar per round: outcome counts (identity also in the legend and in each segment's label).
+    // Pass-rate and count cells are shaded on the one-hue blue sequential ramp; the number is always printed.
+    const SEQ = ["#ffffff", "#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac"];
+    function shade(frac) {
+      const i = frac <= 0 ? 0 : Math.min(SEQ.length - 1, 1 + Math.floor(frac * (SEQ.length - 1.001)));
+      return { bg: SEQ[i], ink: i >= 4 ? "#fff" : "#191919" };
+    }
+    const rate = ([p, n]) => ({ text: n ? `${p}/${n}` : "-", ...shade(n ? p / n : 0),
+      title: n ? `${Math.round((100 * p) / n)}% passed` : "no runs" });
+    const count = (v, max) => ({ text: String(v), ...shade(max ? v / max : 0) });
+    let detailData = null;
+    // Horizontal bars, one series (number of failed runs per main cause), labeled at the bar end.
+    function causeChart(d) {
+      const rows = d.causes.map((c) => [c.name, d.groups.reduce((s, g) => s + d.cause_counts[c.key][g], 0)])
+        .filter(([, n]) => n);
+      const W = 940, rowH = 26, left = 330, top = 6, H = top + rows.length * (rowH + 8) + 40;
+      const maxV = 2 * Math.ceil(Math.max(...rows.map(([, n]) => n)) / 2);  // axis ends on a labelled tick
+      const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", role: "img",
+        "aria-label": "Failed runs by main cause" });
+      const sx = (W - left - 50) / maxV;
+      for (let v = 0; v <= maxV; v += 2) {
+        const x = left + v * sx;
+        svg.append(svgEl("line", { x1: x, x2: x, y1: top - 2, y2: H - 38, stroke: v ? "#e7e7e7" : "#c2c2c2" }));
+        svg.append(svgEl("text", { x, y: H - 24, "text-anchor": "middle", class: "axis" }, String(v)));
+      }
+      svg.append(svgEl("text", { x: left + (W - left - 50) / 2, y: H - 4, "text-anchor": "middle", class: "axis" },
+        "Failed runs (count)"));
+      rows.forEach(([name, n], i) => {
+        const y = top + i * (rowH + 8), w = n * sx;
+        svg.append(svgEl("text", { x: left - 10, y: y + rowH / 2 + 4, "text-anchor": "end" }, name));
+        const bar = svgEl("path", { fill: "#257de0",
+          d: `M${left},${y}H${left + w - 4}Q${left + w},${y} ${left + w},${y + 4}V${y + rowH - 4}Q${left + w},${y + rowH} ${left + w - 4},${y + rowH}H${left}Z` });
+        const hit = svgEl("rect", { x: left, y, width: W - left, height: rowH, fill: "transparent" });
+        tipOn(hit, `${name}: ${n} of ${d.totals.runs - d.totals.pass} failed runs`);
+        svg.append(bar, hit, svgEl("text", { x: left + w + 6, y: y + rowH / 2 + 4 }, String(n)));
+      });
+      return svg;
+    }
+    let detailRound = null;
+    const fmtTime = (iso) => {
+      if (!iso) return "";
+      const d = new Date(iso);
+      const pt = d.toLocaleString("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric",
+        hour: "numeric", minute: "2-digit" });
+      return `${pt} PT (${iso.replace("T", " ").replace(":00Z", "").replace("Z", "")} UTC)`;
+    };
+    function roundSummary(r) {
+      const d = r.detail, t = d.totals, fails = d.runs.filter((x) => !x.passed);
+      const n = (k) => fails.filter((x) => x.cause === k).length;
+      const top = Object.entries(fails.reduce((a, x) => ((a[x.cause] = (a[x.cause] || 0) + 1), a), {}))
+        .sort((a, b) => b[1] - a[1])[0];
+      const name = Object.fromEntries(d.causes.map((c) => [c.key, c.name]));
+      return { t, fails, n, top: top ? `${name[top[0]]} (${top[1]})` : "-" };
+    }
+    function renderDetail(all) {
+      const box = $("#analysis");
+      box.replaceChildren(el("div", undefined, "tip"));
+      const rounds = all.rounds;
+      detailRound = detailRound && rounds.some((r) => r.id === detailRound) ? detailRound : rounds[0].id;
+      const r = rounds.find((x) => x.id === detailRound);
+      box.append(el("h2", "Smoke rounds"));
+      box.append(el("p", "Each smoke round runs the same 6 tasks on the framework of the time. Early rounds ran every group × " +
+        "1 run, to find framework problems before the campaign; mini-smokes run a few groups × 3-5 runs, to check a " +
+        "card change; round 11 runs task card × grounding card (A, G, E, H for cards v5; I, J for cards v6) × 8 " +
+        "runs. Pick a round to see its setup, what changed, and its results.", "sub"));
+      const bar = el("div", undefined, "cardpick");
+      const sel = el("select");
+      sel.setAttribute("aria-label", "Smoke round");
+      for (const x of rounds) {
+        const o = el("option", `${x.name} · ${fmtTime(x.started).split(" (")[0]}`);
+        o.value = x.id;
+        o.selected = x.id === r.id;
+        sel.append(o);
+      }
+      sel.onchange = () => { detailRound = sel.value; renderDetail(all); };
+      bar.append(sel);
+      box.append(bar);
+
+      box.append(el("h3", "All rounds at a glance"));
+      const sumRows = rounds.map((x) => {
+        const s = roundSummary(x);
+        return [x.id === r.id ? "▶ " + x.name : x.name, fmtTime(x.started).split(" (")[0],
+          rate([s.t.pass, s.t.runs]), rate([s.t.db_right, s.t.runs]), String(s.n("format")), String(s.n("simulator") + s.n("infra")),
+          String(s.fails.length - s.n("format") - s.n("simulator") - s.n("infra")),
+          `${s.t.made_up_id_runs} / ${s.t.runs}`, { text: s.top }];
+      });
+      const st = table(["Round", "Started", "Strict pass", "End state right", "Format fails", "Simulator / infra", "Reasoning fails",
+        "Runs with a made-up id", "Most common failure"], sumRows);
+      st.querySelectorAll("tr td:nth-child(9)").forEach((td) => (td.style.textAlign = "left"));
+      const sts = el("div", undefined, "scroll");
+      sts.append(st);
+      box.append(sts);
+      if (all.failed_rounds?.length) {
+        box.append(el("p", "Not shown (no runs): " + all.failed_rounds.map((f) => `round ${f.round} ` +
+          `(${fmtTime(f.started).split(" (")[0]}): ${f.what}`).join(" "), "sub"));
+      }
+
+      box.append(el("p", "Strict pass = the end state is right (DB check) and the process was clean; end state " +
+        "right counts the DB check alone. The selected round (▶) is shown below; pick another above.", "sub"));
+
+      box.append(el("h2", r.name));
+      box.append(el("p", `Started ${fmtTime(r.started)} · ${r.minutes} min · machine ${r.machine} · code ${r.ref} · ` +
+        `job ${r.job}`, "sub"));
+      box.append(el("h3", "Framework in this round"));
+      const su = el("ul", undefined, "rules");
+      r.setup.forEach((x) => su.append(el("li", x)));
+      box.append(su);
+      box.append(el("h3", "What changed since the round before"));
+      const cu = el("ul", undefined, "rules");
+      r.changes.forEach((x) => cu.append(el("li", x)));
+      box.append(cu);
+      renderRoundBody(box, r.detail, r.id, all);
+
+      // Every round's task × group matrix: long, so folded and drawn only when opened.
+      const every = el("details", undefined, "run");
+      every.append(el("summary", `Every run of every round: task × group, ${rounds.length} rounds (P / R / F / S letters)`));
+      every.addEventListener("toggle", () => {
+        if (every.open && every.children.length === 1) renderRunMatrices(every, all);
+      });
+      box.append(every);
+      toc(box, box.querySelector(":scope > .cardpick"));
+    }
+    // Short cause names for result cells.
+    const CAUSE_SHORT = { format: "format", simulator: "simulator", infra: "infra", transfer: "handed to human",
+      process_only: "process check", wrong_write: "wrong write", rejected_unfixed: "refused write",
+      no_write: "no write", other: "other" };
+    const runDomId = (roundId, task, group, trial = 1) =>
+      `run-${roundId}-${task}-${group}-${trial}`.replace(/[^\w-]/g, "_");
+    // All runs of one (task, group) cell in a round: one run in a normal smoke round, several in a mini-smoke.
+    const cellRuns = (d, task, group) => d.runs.filter((y) => y.task === task && y.group === group);
+    const perCell = (d) => (d && d.runs_per_cell) || 1;
+    const detailOf = (roundId) => detailData?.rounds?.find((x) => x.id === roundId)?.detail;
+    // Open one run's conversation on the Smoke rounds page, switching round if needed.
+    function openSmokeRun(all, roundId, task, group, trial = 1) {
+      if (roundId !== detailRound) { detailRound = roundId; renderDetail(all); }
+      const det = document.getElementById(runDomId(roundId, task, group, trial));
+      if (!det) return;
+      det.open = true;
+      det.scrollIntoView({ behavior: "smooth", block: "start" });
+      det.classList.add("flash");
+      setTimeout(() => det.classList.remove("flash"), 1600);
+    }
+    // From the Experience cards page: open the latest round's run on the Smoke rounds page.
+    function openSmokeFromCards(task, group) {
+      goTab("Smoke rounds");
+      let tries = 0;
+      const wait = setInterval(() => {
+        if (detailData?.rounds && document.querySelector("#analysis select")) {
+          clearInterval(wait);
+          openSmokeRun(detailData, detailData.rounds[0].id, task, group);
+        } else if (++tries > 50) clearInterval(wait);
+      }, 100);
+    }
+    function goTab(name) {
+      const b = [...$("nav").children].find((x) => x.textContent.startsWith(name));
+      if (b) b.click();
+    }
+    function resultButton(r, onclick, label) {
+      const b = button(label ?? (r.passed ? "✓ pass" : "✗ " + CAUSE_SHORT[r.cause]), onclick, "linkish res " + (r.passed ? "ok" : "bad"));
+      b.title = `${r.task} · ${r.group}: ${r.passed ? "passed" : "failed: " + CAUSE_SHORT[r.cause]}` +
+        ` · ${r.student_turns} turns · ${r.tool_calls} calls — click to read the conversation`;
+      return b;
+    }
+    // Every run, task x group, one table per round (the old round-comparison view): P pass, R reasoning, F format,
+    // S simulator or infra. A cell whose pass/fail differs from the previous round is outlined (a flip).
+    const OUTCOME_LETTER = (r) => (r.passed ? "P" : r.cause === "format" ? "F" :
+      (r.cause === "simulator" || r.cause === "infra") ? "S" : "R");
+    function renderRunMatrices(box, all) {
+      box.append(el("h3", "Every run: task × group, each round"));
+      box.append(el("p", "P pass · R reasoning failure · F tool-call format failure · S simulator failure. " +
+        "The E_card column is the card; A–D are its controls; G_grounding (from round 8) gives every task the EC-GROUNDED card; " +
+        "from round 11, H_card_grounding = EC-GROUNDED + the v5 card, I_card6 = the v6 card, J_card6_grounding = EC-GROUNDED + the v6 card. " +
+        "An outlined cell passed in one round and failed in " +
+        "the round before (or the other way round): a flip. Hover for the cause; click to read the conversation.",
+        "sub"));
+      const rounds = all.rounds;
+      const prevOf = (i) => rounds.slice(i + 1).find((x) => parseInt(x.id) < parseInt(rounds[i].id));
+      rounds.forEach((rd, i) => {
+        const d = rd.detail, prev = prevOf(i);
+        const t = el("table", undefined, "matrix");
+        const tr = el("tr");
+        ["Task", "Card · kind", ...d.groups].forEach((h) => tr.append(el("th", h, h === "E_card" ? "ecol" : "")));
+        t.append(tr);
+        for (const x of d.tasks) {
+          const row = el("tr");
+          row.append(el("td", x.task, "l"), el("td", `${x.card} · ${x.kind}`, "l"));
+          for (const g of d.groups) {
+            const td = el("td", undefined, g === "E_card" ? "ecol" : "");
+            const rs = cellRuns(d, x.task, g);
+            for (const r of rs) {
+              const o = OUTCOME_LETTER(r);
+              const b = button(o, () => openSmokeRun(all, rd.id, r.task, g, r.trial), "linkish res mx " + o);
+              const pr = rs.length === 1 && prev && perCell(prev.detail) === 1 &&
+                prev.detail.runs.find((y) => y.task === x.task && y.group === g);
+              const flip = pr && pr.passed !== r.passed;
+              if (flip) b.classList.add("flip");
+              b.title = `Round ${rd.id} · ${x.task} · ${g}${rs.length > 1 ? " · run " + r.trial : ""}: ` +
+                `${r.passed ? "passed" : CAUSE_SHORT[r.cause]}` +
+                (flip ? ` (round ${prev.id}: ${pr.passed ? "passed" : CAUSE_SHORT[pr.cause]})` : "") +
+                " — click to read the conversation";
+              td.append(b);
+            }
+            if (!rs.length) td.append(el("span", "–", "muted"));
+            row.append(td);
+          }
+          t.append(row);
+        }
+        const passes = d.groups.map((g) => d.runs.filter((y) => y.group === g && y.passed).length + "/" +
+          d.runs.filter((y) => y.group === g).length);
+        const foot = el("tr");
+        foot.append(el("td", "Passed", "l"), el("td", ""));
+        d.groups.forEach((g, j) => foot.append(el("td", passes[j], g === "E_card" ? "ecol" : "")));
+        t.append(foot);
+        box.append(el("h3", `${rd.name} · ${fmtTime(rd.started).split(" (")[0]}`));
+        const sc = el("div", undefined, "scroll");
+        sc.append(t);
+        box.append(sc);
+      });
+    }
+    function renderByCard(box, d, roundId, all) {
+      box.append(el("h2", "Each card, each task, each group"));
+      box.append(el("p", "One table per card: its smoke tasks (one per row, with what changes in that version) and " +
+        "the result of every group. Click a result to read that conversation. Below each, the same cells across all " +
+        "rounds, to see whether a result is stable or flips.", "sub"));
+      const rounds = all.rounds;
+      for (const card of d.cards) {
+        const tasks = d.tasks.filter((t) => t.card === card);
+        const head = el("div", undefined, "cardhead");
+        head.append(el("h3", card));
+        const rb = button("Read this card", () => { matCard = card; goTab("Experience cards"); }, "linkish");
+        head.append(rb);
+        box.append(head);
+        const t = el("table");
+        const tr = el("tr");
+        ["Task", "Kind", "What is different in this version", ...d.groups].forEach((h) => tr.append(el("th", h)));
+        t.append(tr);
+        for (const x of tasks) {
+          const row = el("tr");
+          row.append(el("td", x.task, "l"), el("td", x.kind), el("td", x.condition || x.request, "l cond"));
+          for (const g of d.groups) {
+            const rs = cellRuns(d, x.task, g);
+            const td = el("td");
+            if (rs.length > 1) td.append(el("b", `${rs.filter((y) => y.passed).length}/${rs.length} `));
+            for (const r of rs) td.append(resultButton(r, () => openSmokeRun(all, roundId, r.task, g, r.trial),
+              rs.length > 1 ? (r.passed ? "✓" : "✗") : undefined));
+            if (!rs.length) td.append(el("span", "not run", "muted"));
+            row.append(td);
+          }
+          t.append(row);
+        }
+        const sc = el("div", undefined, "scroll");
+        sc.append(t);
+        box.append(sc);
+        // across rounds
+        const t2 = el("table", undefined, "across");
+        const tr2 = el("tr");
+        ["Across rounds", ...d.groups].forEach((h) => tr2.append(el("th", h)));
+        t2.append(tr2);
+        for (const x of tasks) {
+          const row = el("tr");
+          row.append(el("td", x.task, "l"));
+          for (const g of d.groups) {
+            const td = el("td", undefined, "l");
+            td.style.whiteSpace = "nowrap";
+            for (const rd of rounds) {
+              const rs = cellRuns(rd.detail, x.task, g);
+              if (!rs.length) continue;
+              const r = rs[0], np = rs.filter((y) => y.passed).length;
+              const b = resultButton({ ...r, passed: np * 2 > rs.length },
+                () => openSmokeRun(all, rd.id, r.task, g, r.trial),
+                rs.length > 1 ? `${rd.id} ${np}/${rs.length}` : `${rd.id} ${r.passed ? "✓" : "✗"}`);
+              b.title = `Round ${rd.id}: ` + b.title;
+              if (rd.id === roundId) b.classList.add("cur");
+              td.append(b);
+            }
+            row.append(td);
+          }
+          t2.append(row);
+        }
+        const sc2 = el("div", undefined, "scroll");
+        sc2.append(t2);
+        box.append(sc2);
+      }
+    }
+    function runDetails(r, roundId, causeName) {
+      const det = el("details", undefined, "run");
+      det.id = runDomId(roundId, r.task, r.group, r.trial);
+      const sum = el("summary");
+      sum.append(el("b", `${r.task} · ${r.group}${(r.trial || 1) > 1 || perCell(detailOf(roundId)) > 1 ? " · run " + r.trial : ""}`), el("span", ` ${r.card} · ${r.kind}` +
+        (r.passed ? "" : ` — ${causeName[r.cause]}`) + ` · ${r.student_turns} turns · ${r.tool_calls} calls · ` +
+        `${Math.round(r.seconds)} s`, "muted"));
+      det.append(sum);
+      if (!r.passed && r.wrong.length) {
+        const ul = el("ul");
+        r.wrong.forEach((w) => ul.append(el("li", w)));
+        det.append(ul);
+      }
+      // the conversation is drawn on first open: a campaign has hundreds of runs
+      det.addEventListener("toggle", () => {
+        if (!det.open || det.querySelector(".conv")) return;
+        const conv = el("div", undefined, "conv");
+        for (const m of r.conversation) conv.append(el("div", m.text, "m " + m.who));
+        det.append(conv);
+      });
+      return det;
+    }
+    function renderRoundBody(box, d, roundId, all) {
+      const t = d.totals, fails = t.runs - t.pass;
+      const nFail = (k) => d.runs.filter((x) => !x.passed && x.cause === k).length;
+      const envFails = nFail("format") + nFail("simulator") + nFail("infra");
+      const nGroup = Math.round(t.runs / d.groups.length);
+      box.append(el("h2", "Results"));
+      const k = perCell(d);
+      box.append(el("p", `${t.runs} runs (${d.tasks.length} tasks × ${d.groups.length} groups × ${k} run${k > 1 ? "s" : ""}). ` +
+        (k > 1 ? `${k} runs per cell, so a group's pass count per task can be compared, though ${k} runs is still few.` :
+          "One run per cell: the cuts show where and how the student fails, not a difference between groups."), "sub"));
+      const tiles = el("div", undefined, "tiles");
+      for (const [label, v, sub] of [
+        ["Runs passed", `${t.pass} / ${t.runs}`, `${Math.round((100 * t.pass) / t.runs)}%`],
+        ["End state right (DB check)", `${t.db_right} / ${t.runs}`, `${t.db_right_but_failed} of them failed another check`],
+        ["Failed runs", fails, envFails ? `${fails - envFails} reasoning · ${nFail("format")} format · ` +
+          `${nFail("simulator") + nFail("infra")} simulator/infra` : "all reasoning failures"],
+        ["Runs using a made-up id", `${t.made_up_id_runs} / ${t.runs}`, `${t.template_id_runs.length} copied the template example #W0000000`],
+      ]) {
+        const x = el("div", undefined, "tile");
+        x.append(el("small", label), el("b", String(v)), el("span", sub, "delta"));
+        tiles.append(x);
+      }
+      box.append(tiles);
+      if (d.notes?.length) {
+        box.append(el("h3", "What this round showed (hand-written notes)"));
+        const nl = el("ul", undefined, "notes");
+        d.notes.forEach((n) => nl.append(el("li", n)));
+        box.append(nl);
+      }
+
+      // strict pass and end state side by side (Jay, 2026-12-18): a process slip should not hide a right decision
+      box.append(el("h2", "Strict pass and end state, per task and group"));
+      box.append(el("p", "Each cell: strict passes · runs with the right end state (DB) · runs. Strict = DB right and a " +
+        "clean process (no failed or unconfirmed write, no id the agent never read, and so on).", "sub"));
+      const tasksIn = [...new Set(d.runs.map((x) => x.task))].sort();
+      const sd = (rs) => `${rs.filter((x) => x.passed).length} · ${rs.filter((x) => x.db_right).length} · ${rs.length}`;
+      box.append(table(["Task", ...d.groups], [
+        ...tasksIn.map((tk) => [tk, ...d.groups.map((g) => sd(d.runs.filter((x) => x.task === tk && x.group === g)))]),
+        ["All tasks", ...d.groups.map((g) => sd(d.runs.filter((x) => x.group === g)))],
+      ]));
+
+      renderByCard(box, d, roundId, all);
+
+      box.append(el("h2", "Why the failed runs failed"));
+      box.append(el("p", `Main cause of each of the ${fails} failed runs (first match wins, in the order shown).`,
+        "sub"));
+      const c1 = el("div", undefined, "chart");
+      c1.append(causeChart(d));
+      box.append(c1);
+      box.append(el("p", ""));
+      const maxC = Math.max(...d.causes.flatMap((c) => d.groups.map((g) => d.cause_counts[c.key][g])));
+      box.append(table(["Main cause", ...d.groups], d.causes
+        .filter((c) => d.groups.some((g) => d.cause_counts[c.key][g]))
+        .map((c) => [c.name, ...d.groups.map((g) => count(d.cause_counts[c.key][g], maxC))])));
+
+      box.append(el("h2", "Which checks broke"));
+      box.append(el("p", `Runs (of about ${nGroup} per group) where each trajectory check failed. A run can break several.`,
+        "sub"));
+      const maxK = Math.max(...d.checks.flatMap((c) => d.groups.map((g) => d.check_counts[c.key][g])));
+      box.append(table(["Check that failed", ...d.groups], d.checks
+        .filter((c) => d.groups.some((g) => d.check_counts[c.key][g]))
+        .map((c) => [c.name, ...d.groups.map((g) => count(d.check_counts[c.key][g], maxK))])));
+
+      box.append(el("h2", "Passing vs failing runs"));
+      box.append(el("p", "Medians. Failing runs are about twice as long: more turns, more tokens, more time.", "sub"));
+      box.append(table(["", "Passed runs", "Failed runs"], d.profile.map((p) => [p.name, p.pass ?? "-",
+        p.fail ?? "-"])));
+
+      box.append(el("h2", "Every failed run"));
+      box.append(el("p", "What went wrong, from the trajectory checks (got vs expected). Click a run to read " +
+        "its conversation.", "sub"));
+      const causeName = Object.fromEntries(d.causes.map((c) => [c.key, c.name]));
+      const list = el("div", undefined, "runs");
+      for (const r of d.runs.filter((x) => !x.passed)) list.append(runDetails(r, roundId, causeName));
+      box.append(list);
+      box.append(el("h2", "Passed runs"));
+      const okList = el("div", undefined, "runs");
+      for (const r of d.runs.filter((x) => x.passed)) okList.append(runDetails(r, roundId, causeName));
+      box.append(okList);
+    }
+    // ---- Experience cards tab (data/analysis/experience_materials.json, built by tools/review/experience_materials.py) ----
+    let materialsData = null, matCard = null;
+    function field(label, text) {
+      const d = el("div", undefined, "field");
+      d.append(el("b", label), el("span", text));
+      return d;
+    }
+    function trialChips(row, citedTrials) {
+      const span = el("span");
+      span.style.whiteSpace = "nowrap";
+      row.trials.forEach((r, i) => {
+        const ok = r && r.solved;
+        const chip = el("button", r ? (ok ? "✓" : "✗") : "–", "linkish trial " + (r ? (ok ? "ok" : "bad") : "") +
+          (citedTrials?.includes(i) ? " cited" : ""));
+        chip.style.textDecoration = "none";
+        chip.title = r ? `trial ${i}: ${ok ? "solved" : "failed (" + r.attribution + ")"}${r.near_miss ? ", near-miss" : ""}` +
+          `, ${r.calls} calls, ${r.tokens} tokens — click to open` : `trial ${i}: no run`;
+        if (r) chip.onclick = () => openRun(row.task, i, materialsData.teacher_campaign);
+        span.append(chip);
+      });
+      return span;
+    }
+    function cellTable(head, rows) {
+      // rows: arrays of strings or DOM nodes
+      const t = el("table");
+      const tr = el("tr");
+      head.forEach((h) => tr.append(el("th", h)));
+      t.append(tr);
+      for (const r of rows) {
+        const row = el("tr");
+        r.forEach((c) => { const td = el("td", undefined, "l"); td.append(typeof c === "string" ? c : c); row.append(td); });
+        t.append(row);
+      }
+      const box = el("div", undefined, "scroll");
+      box.append(t);
+      return box;
+    }
+    function taskLink(task) {
+      const b = button(task, () => openTask(task), "linkish");
+      b.title = "Open this task's definition";
+      return b;
+    }
+    function renderSource(box, d, c) {
+      const s = c.source, t = s.teacher, h = t.tasks_by_solved, cov = s.coverage;
+      box.append(el("h2", "Where this card comes from"));
+      box.append(el("p", `Themes covered: ${s.themes.join("; ")}. ${d.teacher_note} Click ✓/✗ to open that run, ` +
+        "or a task name to open its definition. An outlined chip is a run the card cites.", "sub"));
+      const tiles = el("div", undefined, "tiles");
+      for (const [label, v, sub] of [
+        ["Train tasks with these themes", cov.train_tasks, `of ${cov.all_train} train tasks; ${cov.with_teacher_runs} have teacher runs`],
+        ["Teacher runs solved", `${t.solved} / ${t.runs}`, `${Math.round((100 * t.solved) / t.runs)}% of runs`],
+        ["Tasks solved in all 3 runs", `${h["3"]} / ${cov.with_teacher_runs}`, `2 of 3: ${h["2"]} · 1 of 3: ${h["1"]} · none: ${h["0"]}`],
+        ["Solved runs with a near-miss", t.near_miss_runs, "solved, but a process flag fired"],
+        ["Median effort per run", `${t.median_calls} calls`, `${Math.round(t.median_tokens).toLocaleString()} agent tokens`],
+        ...(c.student_smoke ? [["Student smoke, this card", `${c.student_smoke.all[0]} / ${c.student_smoke.all[1]}`,
+          `${Object.keys(c.student_smoke).filter((g) => g !== "all").map((g) => `${g[0]} ${c.student_smoke[g].join("/")}`).join(" · ")} (${d.smoke_round})`]] : []),
+      ]) {
+        const x = el("div", undefined, "tile");
+        x.append(el("small", label), el("b", String(v)), el("span", sub, "delta"));
+        tiles.append(x);
+      }
+      box.append(tiles);
+
+      box.append(el("h3", "Coverage by theme"));
+      box.append(table(["Theme", "Train tasks", "With teacher runs"], s.by_theme.map((x) => [x.theme,
+        String(x.tasks), String(x.with_teacher_runs)])));
+
+      box.append(el("h3", `Runs the card is built on (${s.sources.length} tasks)`));
+      box.append(el("p", "Each task's three teacher runs; the card cites the outlined ones, for the reason given.", "sub"));
+      box.append(cellTable(["Task", "Teacher runs #0 #1 #2", "How the card uses it"], s.sources.map((r) => {
+        const ul = el("ul", undefined, "rules");
+        r.uses.forEach((u) => { const li = el("li"); li.append(el("b", "#" + u.trial + " "), el("span", [].concat(u.how).join("; "))); ul.append(li); });
+        return [taskLink(r.task), trialChips(r, r.uses.map((u) => u.trial)), ul];
+      })));
+
+      box.append(el("h3", `Teacher failures on this card's tasks (${s.failed.length} runs)`));
+      if (s.failed.length) {
+        box.append(el("p", "Cause checked by hand (data/analysis/card_coverage_and_failures.md). Agent = a mistake " +
+          "the card should prevent; Simulator / Task = not the agent's fault.", "sub"));
+        box.append(cellTable(["Run", "Whose fault", "What happened", "Card lesson", "In the card?"], s.failed.map((f) => {
+          const b = button(`${f.task} #${f.trial}`, () => openRun(f.task, f.trial, d.teacher_campaign), "linkish");
+          return [b, f.by, f.cause || f.attribution, f.lesson || "-", f.in_card || "-"];
+        })));
+      } else box.append(el("p", "None.", "sub"));
+
+      box.append(el("h3", `Tasks the teacher did not solve in all 3 runs (${s.unstable.length})`));
+      if (s.unstable.length)
+        box.append(cellTable(["Task", "Runs #0 #1 #2", "Solved", "Themes"], s.unstable.map((r) =>
+          [taskLink(r.task), trialChips(r, []), `${r.solved} of 3`, r.themes.join("; ")])));
+      else box.append(el("p", "None: every task was solved 3/3.", "sub"));
+
+      if (s.near_miss.length) {
+        box.append(el("h3", `Solved runs with a near-miss (${s.near_miss.length})`));
+        box.append(el("p", "Reward 1, but a process flag fired: a write without an explicit yes, a transfer, a tool " +
+          "error, a self-correction or an extra write. The reward hides these.", "sub"));
+        box.append(cellTable(["Run", "Flags"], s.near_miss.map((n) => [button(`${n.task} #${n.trial}`,
+          () => openRun(n.task, n.trial, d.teacher_campaign), "linkish"), n.flags.join(", ") || "near-miss"])));
+      }
+    }
+    function renderMaterials(d) {
+      const box = $("#analysis");
+      box.replaceChildren(el("div", undefined, "tip"));
+      const n = d.counts;
+      box.append(el("h2", d.title));
+      box.append(el("p", `Rules and evidence: deck ${d.deck} (revision history below). The student gets ` +
+        `${d.deck_student || d.deck} (the same rules, shorter and plainer; the E text below). ${n.cards} cards, each with 12 controlled ` +
+        `tasks (4 base scenarios × direct / adapt / not_apply). Task 5 uses ${d.campaign_cards.length} of them ` +
+        `(${d.campaign_cards.join(", ")}): ${n.campaign_tasks} tasks × 5 groups × ${n.trials} runs = ` +
+        `${n.campaign_tasks * 5 * n.trials} student runs. Smoke uses ${n.smoke_tasks} of those tasks; the teacher ` +
+        `reference uses ${n.teacher_tasks}.`, "sub"));
+      const hist = el("details", undefined, "run");
+      hist.append(el("summary", `Revision history of ${d.deck}`));
+      const hl = el("ul", undefined, "rules");
+      String(d.deck_revised).split(/; (?=\d{4}-\d{2}-\d{2})/).forEach((x) => hl.append(el("li", x)));
+      hist.append(hl);
+      box.append(hist);
+      box.append(el("h2", "The groups"));
+      box.append(el("p", "Every group runs with the full base policy and the same shared fixes; B–E, G and I add one text " +
+        "under the same <notes> label, matched to the task's card; H and J add the grounding card, a blank line and " +
+        "the task card. The text below is exactly what the student gets.",
+        "sub"));
+      box.append(table(["Group", "What is added"], d.groups.map((g) => [g.label, { text: g.about }])));
+      box.querySelectorAll("table td:nth-child(2)").forEach((td) => (td.style.textAlign = "left"));
+
+      box.append(el("h2", "All cards"));
+      box.append(el("p", "Length of each group's text in words, so you can see the controls are of comparable size.",
+        "sub"));
+      box.append(el("p", d.teacher_note + " Student = the latest smoke round (" + d.smoke_round + "); too few " +
+        "runs to rank cards.", "sub"));
+      const pct = (a, b) => (b ? Math.round((100 * a) / b) + "%" : "-");
+      const at = table(["Card", "In Task 5", "Theme", "Train tasks covered", "Teacher tasks", "Teacher runs solved",
+        "3/3", "2/3", "1/3", "0/3", "Teacher failed runs", "Student smoke (all groups)", "B words", "C words",
+        "D words", ...d.groups.slice(4).map((g) => g.group + " words")], d.cards.map((c) => {
+        const s = c.source, t = s.teacher, h = t.tasks_by_solved, st = c.student_smoke;
+        return [c.id, c.in_task5 ? "yes" : "not this round", { text: c.theme }, String(s.coverage.train_tasks),
+          String(s.coverage.with_teacher_runs), { text: `${t.solved}/${t.runs} (${pct(t.solved, t.runs)})` },
+          rate([h["3"], s.coverage.with_teacher_runs]), String(h["2"]), String(h["1"]), String(h["0"]),
+          String(s.failed.length), st ? rate(st.all) : "-", ...c.materials.slice(1).map((m) => (m.pending ? "pending" : String(m.words)))];
+      }));
+      const ats = el("div", undefined, "scroll");
+      ats.append(at);
+      box.append(ats);
+
+      matCard = matCard || d.cards[0].id;
+      const pick = el("div", undefined, "cardpick");
+      for (const c of d.cards) {
+        const b = button(c.id + (c.in_task5 ? "" : " (not in Task 5)"), () => { matCard = c.id; renderMaterials(d);
+          document.getElementById("card-top")?.scrollIntoView(); });
+        b.setAttribute("aria-pressed", String(c.id === matCard));
+        pick.append(b);
+      }
+      const top = el("h2", "Card");
+      top.id = "card-top";
+      box.append(top, pick);
+      const c = d.cards.find((x) => x.id === matCard);
+
+      box.append(el("h2", `${c.id}: ${c.title}`));
+      box.append(el("p", `Theme: ${c.theme}` + (c.replaces ? ` · replaces ${c.replaces}` : "") +
+        (c.in_task5 ? " · in the Task 5 campaign" : " · built and checked, not in this Task 5 round"), "sub"));
+      box.append(field("When to use", c.when_to_use), field("Not for", c.not_for));
+      if (c.examples.applies) box.append(field("Example where it applies", c.examples.applies));
+      if (c.examples.does_not_apply) box.append(field("Example where it does not", c.examples.does_not_apply));
+      box.append(field("Why it works (mechanism)", c.mechanism));
+      for (const sec of c.rules) {
+        box.append(el("h3", sec.section));
+        const ul = el("ul", undefined, "rules");
+        for (const r of sec.rules) {
+          const li = el("li");
+          li.append(el("b", r.id + " "), el("span", r.text));
+          if (r.when) li.append(el("div", "When: " + r.when, "when"));
+          ul.append(li);
+        }
+        box.append(ul);
+      }
+      const cases = Object.entries(c.cases || {});
+      if (cases.length) {
+        box.append(el("h3", `Training runs it was distilled from (${cases.length})`));
+        const ul = el("ul", undefined, "rules");
+        cases.forEach(([k, v]) => { const li = el("li"); li.append(el("b", k + " "), el("span", v)); ul.append(li); });
+        box.append(ul);
+      }
+      if (c.gaps) box.append(field("Known gaps", c.gaps));
+
+      renderSource(box, d, c);
+
+      box.append(el("h2", "What each group is given for this card"));
+      box.append(el("p", "Click a group to read its text. A adds nothing.", "sub"));
+      const mats = el("div", undefined, "runs");
+      for (const m of c.materials) {
+        const det = el("details", undefined, "run");
+        det.open = m.group === "E";
+        const sum = el("summary");
+        sum.append(el("b", m.label), el("span", ` ${m.about} · ` + (m.pending ? "not generated yet" : `${m.words} words`),
+          "muted"));
+        det.append(sum, el("pre", m.pending ? "(not generated yet: scripts/build_controls_v4.py --call-deepseek --only " +
+          c.id + ")" : m.text || "(nothing added)", "mat"));
+        mats.append(det);
+      }
+      box.append(mats);
+      // the card's own sections follow "Card"; link them so a reader can jump past the all-cards table
+      toc(box);
+
+      box.append(el("h2", `The ${c.tasks.length} controlled tasks`));
+      box.append(el("p", "Rows are the base scenarios; each is varied three ways. " + d.kinds.map((k) =>
+        `${k}: ${d.kind_names[k]}`).join("; ") + ". Badges: smoke = in the 6-task smoke set; teacher = in the " +
+        "12-task teacher reference.", "sub"));
+      const grid = el("table");
+      const hr = el("tr");
+      ["Scenario", ...d.kinds].forEach((h) => hr.append(el("th", h)));
+      grid.append(hr);
+      for (const s of c.scenarios) {
+        const tr = el("tr");
+        tr.append(el("td", s, "l"));
+        for (const k of d.kinds) {
+          const t = c.tasks.find((x) => x.scenario === s && x.kind === k);
+          const td = el("td", undefined, "task");
+          if (t) {
+            td.append(el("b", t.id));
+            if (t.in_smoke) td.append(el("span", "smoke", "badge"));
+            if (t.in_teacher) td.append(el("span", "teacher", "badge"));
+            td.append(el("div", t.condition));
+          }
+          tr.append(td);
+        }
+        grid.append(tr);
+      }
+      const sc = el("div", undefined, "scroll");
+      sc.append(grid);
+      box.append(sc);
+
+      box.append(el("h3", "Each task in full"));
+      const list = el("div", undefined, "runs");
+      for (const t of c.tasks) {
+        const det = el("details", undefined, "run");
+        const sum = el("summary");
+        sum.append(el("b", t.id), el("span", ` ${t.kind} · ${t.condition}`, "muted"));
+        det.append(sum);
+        det.append(field("Customer's request", t.request), field("How the simulated customer behaves",
+          t.customer_script), field("What the customer knows", t.known_info), field("Expected end state",
+          t.expected));
+        const w = field("Reference writes (scoring compares the end state and this set of writes)", "");
+        t.reference_writes.forEach((x) => w.append(el("div", x, "mono")));
+        if (!t.reference_writes.length) w.append(el("div", "none: the right outcome is to make no change"));
+        det.append(w);
+        if (t.dependencies) det.append(field("Must happen first", t.dependencies));
+        if (t.wrong_strategies.length) det.append(field("Wrong strategies the scorer catches",
+          t.wrong_strategies.join("; ")));
+        det.append(field("Base task and why it exists", `${t.base_task} · ${t.source}`));
+        if (t.smoke) {
+          const f = field(`Latest smoke result (${d.smoke_round}; click to read the conversation)`, "");
+          for (const [g, v] of Object.entries(t.smoke)) {
+            if (v === null || v === undefined) continue;
+            const [np, n] = Array.isArray(v) ? v : [v ? 1 : 0, 1];
+            const ok = np * 2 > n;
+            const b = button(n > 1 ? `${g} ${np}/${n}` : `${g} ${ok ? "✓" : "✗"}`, () => openSmokeFromCards(t.id, g),
+              "linkish res " + (ok ? "ok" : "bad"));
+            f.append(b);
+          }
+          det.append(f);
+        }
+        list.append(det);
+      }
+      box.append(list);
+    }
+    // ---- SFT tab (data/analysis/sft_detail.json, built by tools/review/sft_detail.py; Task 7 minimal SFT) ----
+    let sftData = null;
+    function src(text, links) {
+      const p = el("p", "Source: " + text, "src");
+      for (const [label, href] of links || []) {
+        p.append(" · ");
+        const a = el("a", label);
+        a.href = href;
+        a.target = "_blank";
+        a.rel = "noopener";
+        p.append(a);
+      }
+      return p;
+    }
+    function bullets(lines) {
+      const ul = el("ul", undefined, "notes");
+      lines.forEach((x) => ul.append(el("li", x)));
+      return ul;
+    }
+    function tile(value, label) {
+      const t = el("div", undefined, "tile");
+      t.append(el("b", value), el("small", label));
+      return t;
+    }
+    const pctOf = ([n, d]) => (d ? `${n} of ${d} (${Math.round((100 * n) / d)}%)` : "-");
+    const gb = (mib) => (mib / 1024).toFixed(1) + " GiB";
+    // Loss per optimizer step, one line per series. series: [name, [{step, loss, epoch?}], colour, style?], style
+    // {dash, width, opacity, hover}. opts: {epochSteps (grid line at each epoch end), markers [{step, label}],
+    // title (aria-label), hoverName}. Labels at the right end are spread so they do not overlap.
+    function lossChart(series, opts = {}) {
+      const W = 940, H = opts.height || 260, left = 50, right = 150, top = 12, bottom = 34;
+      const all = series.flatMap(([, xs]) => xs);
+      const maxStep = Math.max(...all.map((x) => x.step)), maxLoss = Math.ceil(Math.max(...all.map((x) => x.loss)) * 10) / 10;
+      const sx = (v) => left + (v / maxStep) * (W - left - right), sy = (v) => top + (1 - v / maxLoss) * (H - top - bottom);
+      const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", role: "img",
+        "aria-label": opts.title || "Training loss per step for each arm" });
+      for (let v = 0; v <= maxLoss + 1e-9; v += 0.2) {
+        svg.append(svgEl("line", { x1: left, x2: W - right, y1: sy(v), y2: sy(v), stroke: v ? "#e7e7e7" : "#c2c2c2" }));
+        svg.append(svgEl("text", { x: left - 8, y: sy(v) + 4, "text-anchor": "end", class: "axis" }, v.toFixed(1)));
+      }
+      for (let v = 0; v <= maxStep; v += 22) {
+        svg.append(svgEl("text", { x: sx(v), y: H - bottom + 16, "text-anchor": "middle", class: "axis" }, String(v)));
+      }
+      if (opts.epochSteps) {
+        for (let e = 1; e * opts.epochSteps < maxStep; e++) {
+          const x = sx(e * opts.epochSteps);
+          svg.append(svgEl("line", { x1: x, x2: x, y1: top, y2: H - bottom, stroke: "#b5b5b5", "stroke-dasharray": "2 3" }));
+          svg.append(svgEl("text", { x: x + 4, y: top + 10, class: "axis" }, `epoch ${e + 1}`));
+        }
+      }
+      for (const m of opts.markers || []) {
+        const x = sx(m.step);
+        svg.append(svgEl("line", { x1: x, x2: x, y1: top + 16, y2: H - bottom, stroke: "#c47a00", "stroke-dasharray": "4 3" }));
+        svg.append(svgEl("text", { x: x + 4, y: top + 26, style: "fill: #8a5600" }, m.label));
+      }
+      svg.append(svgEl("text", { x: left + (W - left - right) / 2, y: H - 2, "text-anchor": "middle", class: "axis" }, "optimizer step"));
+      const labels = [];
+      series.forEach(([name, xs, colour, style = {}]) => {
+        const path = svgEl("path", { d: xs.map((x, j) => `${j ? "L" : "M"}${sx(x.step).toFixed(1)},${sy(x.loss).toFixed(1)}`).join(""),
+          fill: "none", stroke: colour, "stroke-width": style.width || 2, "stroke-linejoin": "round" });
+        if (style.dash) path.setAttribute("stroke-dasharray", style.dash);
+        if (style.opacity) path.setAttribute("opacity", style.opacity);
+        svg.append(path);
+        labels.push({ name, colour, y: sy(xs[xs.length - 1].loss) + 4 });
+      });
+      labels.sort((a, b) => a.y - b.y);
+      for (let i = 1; i < labels.length; i++) labels[i].y = Math.max(labels[i].y, labels[i - 1].y + 14);
+      const over = labels.length ? labels[labels.length - 1].y - (H - bottom) : 0;
+      if (over > 0) labels.forEach((l) => (l.y -= over));
+      labels.forEach((l) => svg.append(svgEl("text", { x: W - right + 8, y: l.y, style: `fill: ${l.colour}` }, l.name)));
+      // Hover: one band per step shows every series' value at that step.
+      const hov = series.filter(([, , , st = {}]) => st.hover !== false);
+      if (hov.length && $("#analysis .tip")) {
+        const byStep = new Map();
+        for (const [name, xs] of hov) for (const x of xs) {
+          if (!byStep.has(x.step)) byStep.set(x.step, []);
+          byStep.get(x.step).push(`${name} ${x.loss.toFixed(3)}`);
+        }
+        const bw = (W - left - right) / maxStep;
+        const dot = svgEl("line", { y1: top, y2: H - bottom, stroke: "#191919", "stroke-width": 1, opacity: 0 });
+        svg.append(dot);
+        for (const [step, vals] of byStep) {
+          const ep = hov[0][1].find((x) => x.step === step)?.epoch;
+          const band = svgEl("rect", { x: sx(step) - bw / 2, y: top, width: bw, height: H - top - bottom, fill: "transparent" });
+          tipOn(band, `step ${step}${ep != null ? `, epoch ${Number(ep).toFixed(2)}` : ""}: ${vals.join(" · ")}`);
+          band.addEventListener("mouseenter", () => { dot.setAttribute("x1", sx(step)); dot.setAttribute("x2", sx(step)); dot.setAttribute("opacity", 0.25); });
+          band.addEventListener("mouseleave", () => dot.setAttribute("opacity", 0));
+          svg.append(band);
+        }
+      }
+      return svg;
+    }
+    // Mean of each step and the k-1 steps before it (fewer at the start), to read a noisy per-step curve.
+    const rolling = (xs, k = 5) => xs.map((x, i) => {
+      const w = xs.slice(Math.max(0, i - k + 1), i + 1);
+      return { step: x.step, epoch: x.epoch, loss: w.reduce((a, b) => a + b.loss, 0) / w.length };
+    });
+    function renderSft(d) {
+      const box = $("#analysis");
+      box.replaceChildren(el("div", undefined, "tip"));
+      box.append(el("h2", "SFT (Task 7)"));
+      box.append(el("p", "Task 7 trains the student (DeepSeek-R1-Distill-Qwen-14B, LoRA) on the teacher's kept " +
+        "conversations in two arms that differ only in the system prompt: plain (no card) and experience (the " +
+        "grounding card and the task's card, not a training target). Every number on this page is computed by " +
+        "tools/review/sft_detail.py from committed files, named under each block; the hand-written notes come from " +
+        d.notes_source + ". Train and dev tasks only.", "sub"));
+      box.append(el("h3", "Where Task 7 stands"));
+      box.append(bullets(d.status));
+
+      // Training data
+      const t = d.training_data;
+      box.append(el("h2", "Training data"));
+      const p = t.pools;
+      box.append(el("h3", "Task pools"));
+      box.append(src(`${p.source} (sha256 ${p.sha256}…, built by ${p.built_by})`));
+      box.append(table(["Pool", "Tasks"], [
+        ["Training pool", String(p.train)],
+        ...p.excluded.map(([what, n]) => ["  kept out of the pool: " + what, String(n)]),
+        ["Dev (" + p.dev_controlled + " controlled + " + p.dev_v3 + " v3 dev)", String(p.dev)],
+      ]));
+      box.append(el("p", `Cards in training: ${p.train_cards.join(", ")}. Held out (never in training tasks, ` +
+        `demonstrations or prompts): ${p.holdout_cards.join(", ")}.`, "sub"));
+      const tk = t.tasks;
+      box.append(el("h3", `Training tasks: ${tk.total} (${tk.scenarios} scenarios × direct / adapt / not_apply)`));
+      box.append(src(tk.source + "; PR #64"));
+      const labels = ["direct", "adapt", "not_apply"];
+      box.append(table(["Card", ...labels], Object.entries(tk.grid).map(([c, g]) => [c, ...labels.map((l) => String(g[l]))])));
+      const dm = t.demos;
+      box.append(el("h3", "Teacher demonstrations (DeepSeek-V4-Pro, 2 runs per task and arm)"));
+      box.append(src(dm.source));
+      const tiles = el("div", undefined, "tiles");
+      tiles.append(tile(`${dm.arms.A.kept}/${dm.arms.A.runs}`, "A, no card: runs kept (strict pass)"),
+        tile(`${dm.arms.E.kept}/${dm.arms.E.runs}`, "E, card: runs kept (strict pass)"),
+        tile(`${dm.common_success}/${dm.tasks}`, "tasks with a kept run in both arms (common-success set)"));
+      box.append(tiles);
+      box.append(table(["Card", ...labels.map((l) => "A " + l), ...labels.map((l) => "E " + l)],
+        Object.keys(dm.arms.A.grid).map((c) => [c, ...["A", "E"].flatMap((a) => labels.map((l) => rate(dm.arms[a].grid[c][l])))])));
+      box.append(el("p", `Kept in one arm only: ${dm.only_one_arm.join(", ") || "none"}; kept in neither: ` +
+        `${dm.neither.join(", ") || "none"}. Kept length (characters, median / max): A ${dm.arms.A.median_chars} / ` +
+        `${dm.arms.A.max_chars}, E ${dm.arms.E.median_chars} / ${dm.arms.E.max_chars}.`, "sub"));
+      const r = t.rows;
+      box.append(el("h3", "SFT rows"));
+      box.append(src(r.source));
+      box.append(el("p", `${r.rows.plain} rows per arm, matched: ${r.matched_on} (${r.common_tasks} tasks). ` +
+        `Teacher reasoning ${r.reasoning}. Assistant characters: plain ${r.assistant_chars.plain.toLocaleString()}, ` +
+        `experience ${r.assistant_chars.experience.toLocaleString()}. Tasks left out: ${r.tasks_left_out.join(", ")}. ` +
+        `Kept runs not used (to keep the arms matched): A ${r.kept_not_used.A}, E ${r.kept_not_used.E}.`, "sub"));
+      box.append(table(["Card", ...labels.map((l) => "plain " + l), ...labels.map((l) => "exp. " + l)],
+        Object.keys(r.grid.plain).map((c) => [c, ...["plain", "experience"].flatMap((a) => labels.map((l) => String(r.grid[a][c][l])))])));
+      box.append(el("h3", "Turn repair (PR #72): one tool call per trained turn, no text beside a call"));
+      box.append(src(r.source + ", turn_repair"));
+      box.append(table(["Arm", "Rows changed", "Multi-call turns split", "Texts dropped", "Rows to read"],
+        Object.entries(r.turn_repair).map(([a, v]) => [a, String(v.rows_changed), String(v.split_calls),
+          String(v.dropped_texts), String(v.to_read.length)])));
+      const toRead = el("details", undefined, "run");
+      const nRead = Object.values(r.turn_repair).reduce((s, v) => s + v.to_read.length, 0);
+      toRead.append(el("summary", `The ${nRead} rows whose dropped text looks substantive (text the customer never saw)`));
+      for (const [a, v] of Object.entries(r.turn_repair)) {
+        for (const x of v.to_read) {
+          const f = field(`${a} · ${x.episode}`, "");
+          x.dropped_text.forEach((s) => f.append(el("div", s, "m student")));
+          const c = el("div", undefined, "conv");
+          c.append(f);
+          toRead.append(c);
+        }
+      }
+      box.append(toRead);
+      const rw = t.row_writes;
+      box.append(el("h3", "Writes in the rows and the customer's yes"));
+      box.append(src(rw.source + `; a write counts as after a go-ahead when the last customer message before it ` +
+        `matches the go-ahead pattern in sft_detail.py (GO_AHEAD)`));
+      box.append(table(["Arm", "Card", "Rows with a write", "Writes", "After a go-ahead", "Later writes after the same go-ahead"],
+        Object.entries(rw.by_arm).flatMap(([a, cards]) => Object.entries(cards).map(([c, v]) => [a, c,
+          String(v.rows_with_write || 0), String(v.writes || 0), String(v.after_go_ahead || 0),
+          String(v.later_write_same_go_ahead || 0)]))));
+      box.append(bullets(t.reading));
+
+      // Smoke run
+      const s = d.smoke;
+      box.append(el("h2", `Smoke run (${s.started.slice(0, 10)}, ${s.machine})`));
+      box.append(src(`branch ${s.branch} @ ${s.commit}, code ${s.code_commit}, ${s.started} to ${s.ended}, ${s.gpu}. ` +
+        s.about_commits, [["folder", s.links.folder], ["report", s.links.report], ["e2e.log", s.links.e2e_log],
+        ["raw run file", s.links.raw]]));
+      if ((s.correction || []).length) {
+        box.append(el("h3", "Correction: these runs used the base weights, not the adapter"));
+        box.append(bullets(s.correction));
+      }
+      box.append(el("h3", "Mask check: " + (s.mask_check.ok ? "OK" : "NOT OK")));
+      box.append(src(s.mask_check.source + `; ran on the rows at ${s.code_commit}, before the turn repair (PR #72)`));
+      const pre = el("pre", s.mask_check.lines.join("\n"));
+      box.append(pre);
+      box.append(el("h3", "Training memory probes"));
+      box.append(src(s.probes.source));
+      box.append(table(["micro_batch × grad_accum", "Peak memory", "Seconds per step", "Result"],
+        s.probes.rows.map((x) => [`${x.micro_batch} × ${x.grad_accum}`, `${gb(x.peak_mib)} of ${gb(s.probes.total_mib)}`,
+          x.s_per_step === null ? "-" : String(x.s_per_step), x.ok ? "ran" : x.error])));
+      const tr = s.training;
+      box.append(el("h3", `8-row training: ${tr.examples} rows, ${tr.target_tokens.toLocaleString()} target tokens`));
+      box.append(src(`${tr.source}; ${tr.config.chat_template}, max_length ${tr.config.max_length}, LoRA r ` +
+        `${tr.config.lora_r}, ${tr.config.epochs} epochs, lr ${tr.config.lr}, micro_batch ${tr.config.micro_batch} × ` +
+        `grad_accum ${tr.config.grad_accum}`));
+      box.append(table(["Step", "Epoch", "Loss", "Grad norm", "Learning rate"],
+        tr.loss.map((x) => [String(x.step), String(x.epoch), x.loss.toFixed(4), x.grad_norm.toFixed(3), String(x.lr)])));
+      box.append(el("h3", `End to end: ${s.runs.length} runs, ${s.runs.filter((x) => x.passed).length} pass, ` +
+        `${s.runs.filter((x) => x.db_right).length} with the end state right`));
+      box.append(src(s.runs_source + `; hand-read notes: ${d.notes_source}`));
+      box.append(el("p", "Pass rates mean little on an 8-row adapter; the runs check that the pipeline works and " +
+        "show what the near-untrained adapter does. Calls = proper / recovered from text. Click a run for the hand " +
+        "read, the evaluator's verdict and the conversation.", "sub"));
+      const openRunDet = (i) => {
+        const det = document.getElementById("sft-run-" + i);
+        if (!det) return;
+        det.open = true;
+        det.scrollIntoView({ behavior: "smooth", block: "start" });
+        det.classList.add("flash");
+        setTimeout(() => det.classList.remove("flash"), 1600);
+      };
+      box.append(cellTable(["Task (click to read)", "Card", "Kind", "Group", "Result", "End state", "Calls", "Never shown",
+        "Flags", "Seconds"], s.runs.map((x, i) => [button(x.task, () => openRunDet(i), "linkish"), x.card, x.kind,
+        x.group, x.passed ? "pass" : "fail, " + x.result, x.db_right ? "right" : "wrong",
+        `${x.calls_proper}/${x.calls_recovered}`, String(x.never_shown), x.checks.join(", "),
+        String(Math.round(x.seconds))])));
+      const list = el("div", undefined, "runs");
+      for (const [i, x] of s.runs.entries()) {
+        const det = el("details", undefined, "run");
+        det.id = "sft-run-" + i;
+        const sum = el("summary");
+        sum.append(el("b", `${x.task} · ${x.group}`), el("span", ` ${x.card} · ${x.kind} · ` +
+          (x.passed ? "pass" : "fail, " + x.result) + ` · ${x.student_turns} turns · ${x.tool_calls} calls`, "muted"));
+        det.append(sum);
+        if (x.note) det.append(field("Human read", x.note.read), field("Evaluator verdict vs the read", x.note.verdict));
+        if (!x.passed && x.wrong.length) {
+          const ul = el("ul");
+          x.wrong.forEach((w) => ul.append(el("li", w)));
+          det.append(field("What the checks found", ""), ul);
+        }
+        const conv = el("div", undefined, "conv");
+        for (const m of x.conversation) conv.append(el("div", m.text, "m " + m.who));
+        det.append(conv);
+        list.append(det);
+      }
+      box.append(list);
+      box.append(el("h3", "Format: what the customer saw"));
+      box.append(bullets(s.reading.format));
+      const cmp = s.comparison, b = cmp.base, k = cmp.smoke;
+      box.append(el("h3", `Same tasks: base student vs smoke adapter`));
+      box.append(src(cmp.source));
+      const rows = [
+        ["Runs", String(b.runs), String(k.runs)],
+        ["End state right", pctOf([b.db_right, b.runs]), pctOf([k.db_right, k.runs])],
+        ["Strict pass", pctOf([b.strict_pass, b.runs]), pctOf([k.strict_pass, k.runs])],
+        ["Tool calls per run (proper of all)", `${b.calls_per_run} (${b.calls_proper} of ${b.calls_total})`,
+          `${k.calls_per_run} (${k.calls_proper} of ${k.calls_total})`],
+        ["Customer-facing replies per run", String(b.replies_per_run), String(k.replies_per_run)],
+        ["Nudges per run", String(b.nudges_per_run), String(k.nudges_per_run)],
+        ...cmp.checks.map((c) => ["Replies: " + c.name, pctOf(b.reply_checks[c.key]), pctOf(k.reply_checks[c.key])]),
+        ["Runs with a write value never shown", pctOf([b.never_shown_runs, b.runs]), pctOf([k.never_shown_runs, k.runs])],
+        ["Runs with an unconfirmed write (check flag)", pctOf([b.unconfirmed_runs, b.runs]), pctOf([k.unconfirmed_runs, k.runs])],
+        ["Refused write attempts per run", String(b.refused_per_run), String(k.refused_per_run)],
+        ["Median seconds per student turn", String(b.median_s_per_student_turn), String(k.median_s_per_student_turn)],
+      ];
+      box.append(table(["Per run, or share of replies", "Base", "Smoke"], rows));
+      box.append(bullets(s.reading.base_vs_smoke));
+      const v = s.serving;
+      box.append(el("h3", "Memory and serving (12 conversations at once, base + LoRA adapter)"));
+      box.append(src(v.source));
+      box.append(table(["Measure", "Value"], [
+        ["KV cache, highest use", `${Math.round(v.kv_usage_max * 100)}% (${v.kv_tokens_max.toLocaleString()} tokens)`],
+        ["Prefix-cache hit over the run", `${v.prefix_hit_pct}% (${v.cached_tokens.toLocaleString()} of ${v.prompt_tokens.toLocaleString()} prompt tokens)`],
+        ["Requests running at once, most / longest queue", `${v.running_max} / ${v.queue_max}`],
+        ["Retracted requests", String(v.retracted)],
+        ["Peak generation", `${Math.round(v.gen_tok_s_max)} tokens/s`],
+        ["Output tokens per student request", `${v.out_tokens_per_request} (${v.student_requests} requests)`],
+        ["GPU memory while serving", `${gb(v.gpu_mem_mib[0])} to ${gb(v.gpu_mem_mib[1])}`],
+        ["Throughput sweep (32/64/96/128 at once)", Object.values(v.sweep)[0] || "-"],
+      ]));
+      box.append(bullets(s.reading.memory));
+
+      // Full training (data/runs/train7-train on main, copied from the results branch)
+      const ft = d.full_training;
+      box.append(el("h2", "Full training: train7" + (ft.ready ? " (these adapters could not write the tool-call tags)" : ": not run yet")));
+      if (!ft.ready) {
+        box.append(el("p", ft.about + ` Results will be read from ${ft.dir}.`, "sub"));
+      } else {
+        box.append(el("p", ft.about, "sub"));
+        box.append(src(`${ft.dir} (copied from branch ${ft.results_branch} @ ${ft.results_commit}); ${ft.machine}, ` +
+          `${ft.started} to ${ft.ended}, code ${ft.code_commit}`, [["folder", ft.links.folder], ["results branch", ft.links.branch]]));
+        const A = ft.arms;
+        const tl = el("div", undefined, "tiles");
+        tl.append(tile(`${A.plain.points.last5_mean} / ${A.experience.points.last5_mean}`, "loss, last 5 steps: plain / experience"),
+          tile(`${A.plain.minutes} / ${A.experience.minutes} min`, "training time: plain / experience"),
+          tile(`${gb(A.plain.peak_mib)} / ${gb(A.experience.peak_mib)}`, `peak GPU memory of ${gb(ft.total_mib)}`),
+          tile(ft.sweep.chosen == null ? "to measure" : String(ft.sweep.chosen), "evaluation concurrency (measured again with an adapter)"));
+        box.append(tl);
+        box.append(el("h3", "Training loss per optimizer step"));
+        box.append(src(A.plain.source + "; " + A.experience.source));
+        box.append(lossChart([["plain", A.plain.loss, "#8fb8ea"], ["experience", A.experience.loss, "#1757ac"]], { epochSteps: 44 }));
+        box.append(table(["Arm", "Rows", "Target tokens", "Steps", "First 5 steps", "Epoch 1 mean", "Epoch 2 mean",
+          "Epoch 3 mean", "Last 5 steps", "Peak memory"], ["plain", "experience"].map((a) => {
+          const x = A[a], pt = x.points;
+          return [a, `${x.examples} (${x.dropped} dropped)`, x.target_tokens.toLocaleString(), String(x.steps),
+            String(pt.first5_mean), String(pt.epoch_mean["1"]), String(pt.epoch_mean["2"]), String(pt.epoch_mean["3"]),
+            String(pt.last5_mean), gb(x.peak_mib)];
+        })));
+        const c = A.plain.config;
+        box.append(el("p", `LoRA r ${c.lora_r}, alpha ${c.lora_alpha}, lr ${c.lr}, ${c.epochs} epochs, micro_batch ` +
+          `${c.micro_batch} x grad_accum ${c.grad_accum}, max length ${c.max_length}. Longest row ${ft.longest.tokens.toLocaleString()} ` +
+          `tokens (${ft.longest.arm} arm, ${ft.longest.row}): 2 steps, exit ${ft.longest.exit}, peak ${gb(ft.longest.peak_mib)}.`, "sub"));
+        box.append(el("h3", "Steps of the job"));
+        box.append(src(ft.dir + "/progress.txt"));
+        const starts = {};
+        const prow = [];
+        for (const x of ft.progress) {
+          if (x.event === "start") starts[x.step] = x.at;
+          else prow.push([x.step, starts[x.step] || "-", x.at, x.exit == null ? "-" : x.exit,
+            starts[x.step] ? `${Math.round((Date.parse(x.at) - Date.parse(starts[x.step])) / 60000)} min` : "-"]);
+        }
+        box.append(table(["Step", "Start (UTC)", "End (UTC)", "Exit", "Took"], prow));
+        box.append(el("h3", "Serving sweep (SGLang, prompts cut from the training rows)"));
+        box.append(src(ft.sweep.source + `; requests named "${ft.sweep.requested_model}": ${ft.sweep.note || ""}`));
+        box.append(table(["Concurrent", "Requests", "Failed", "Output tokens/s", "Requests/s", "Mean prompt tokens",
+          "p50 latency (s)", "p90 latency (s)"], ft.sweep.rows.map((r) => [String(r.concurrency), String(r.requests),
+          String(r.failed), String(r.output_tok_per_s), String(r.req_per_s), String(r.mean_prompt_tokens),
+          String(r.p50_latency_s), String(r.p90_latency_s)])));
+        const ad = ft.adapters;
+        box.append(el("h3", `Adapters: GitHub pre-release ${ad.release}`));
+        box.append(src(ad.checksums_file, [["release", ad.url]]));
+        box.append(table(["Asset", "Size", "SHA-256", "Holds"], ad.assets.map((x) => [x.name,
+          `${Math.round(x.bytes / 1048576)} MiB`, x.sha256, x.holds])));
+        box.append(bullets(ft.reading));
+      }
+
+      // First evaluation (v1): stopped at the format gate (branch train7-eval at the pinned commit)
+      const v1 = d.eval_v1;
+      if (v1) {
+        box.append(el("h2", "First evaluation (v1): stopped at the format gate (superseded by v2)"));
+        box.append(el("p", "Superseded: the train7 adapters could not write the tool-call tags, so this run stopped at its gate. Evaluation v2 (train7b adapters, below) is the evaluation to read.", "sub"));
+        box.append(el("p", v1.about, "sub"));
+        box.append(src(`${v1.source}; code ${v1.code_commit}, ${v1.started} to ${v1.ended}, exit ${v1.exit}`,
+          [["gate.json", v1.links.gate], ["summary.txt", v1.links.summary], ["folder", v1.links.folder]]));
+        const g = v1.gate, gm = Object.entries(g.models);
+        const checks = Object.keys(g.limits);
+        box.append(table(["Check", ...gm.map(([m]) => m), "Limit"], [
+          ...checks.map((c) => [`Replies: ${c.replace(/_/g, " ")}`, ...gm.map(([, x]) =>
+            `${x.checks[c].hits} of ${x.checks[c].replies} (${Math.round(100 * x.checks[c].share)}%)`), `${Math.round(100 * g.limits[c])}%`]),
+          ["Calls recovered from the reply text", ...gm.map(([, x]) =>
+            `${x.calls.recovered} of ${x.calls.total} (${Math.round(100 * x.calls.recovered_share)}%)`), `${Math.round(100 * g.max_recovered_call_share)}%`],
+          ["Verdict", ...gm.map(([, x]) => x.verdict + (x.reasons.length ? ": " + x.reasons.join("; ") : "")), g.verdict],
+        ]));
+        if (v1.stop_line) box.append(el("p", v1.stop_line, "sub"));
+        box.append(bullets(v1.reading));
+      }
+
+      // Second training: train7b (data/runs/train7b-train on main, copied from the results branch)
+      const tb = d.train7b;
+      if (tb) {
+        box.append(el("h2", "Second training: train7b" + (tb.ready ? " (LoRA also on embed_tokens and lm_head)" : ": not run yet")));
+        box.append(el("p", tb.about, "sub"));
+      }
+      if (tb && tb.ready) {
+        box.append(src(`${tb.dir} (copied from branch ${tb.results_branch} @ ${tb.results_commit}); ${tb.machine}, ` +
+          `${tb.started} to ${tb.ended}, code ${tb.code_commit}`, [["folder", tb.links.folder], ["results branch", tb.links.branch]]));
+        const B = tb.arms, P = B.plain.points, E = B.experience.points, T = tb.tag_check.full.verdict.models;
+        const nat = (m) => `${T[m].native}/${T[m].prompts}`;
+        const tl = el("div", undefined, "tiles");
+        tl.append(tile(`${P.epoch_mean["3"]} / ${E.epoch_mean["3"]}`, "loss, epoch 3 mean: plain / experience"),
+          tile(`${P.last5_mean} / ${E.last5_mean}`, "loss, last 5 steps: plain / experience"),
+          tile(`${nat("base:plain")} / ${nat("base:exp")} / ${nat("base")}`, "tag check, native calls: plain / experience / base"),
+          tile(`${gb(B.plain.peak_mib)} / ${gb(B.experience.peak_mib)}`, `peak GPU memory of ${gb(tb.total_mib)}`));
+        box.append(tl);
+        box.append(el("h3", "Training loss per optimizer step"));
+        box.append(src(B.plain.source + "; " + B.experience.source));
+        const res = B.experience.resumed_from ? Number(B.experience.resumed_from.split("-").pop()) : null;
+        box.append(lossChart([
+          ["plain", B.plain.loss, "#8fb8ea", { width: 1.5 }], ["experience", B.experience.loss, "#1757ac", { width: 1.5 }],
+        ], { epochSteps: 44, title: "train7b training loss per optimizer step, both arms",
+          markers: res ? [{ step: res, label: `experience resumed from ${B.experience.resumed_from}` }] : [] }));
+        box.append(el("p", "One point per optimizer step (4 rows of one example each; 44 steps per epoch, 3 epochs). Hover a " +
+          "step for both arms' values. " + (B.plain.eval_loss.length || B.experience.eval_loss.length ? "" :
+          "No validation loss was logged: the training job has no evaluation split, so only training loss exists."), "sub"));
+        const old = d.full_training && d.full_training.ready ? d.full_training.arms : null;
+        if (old) {
+          box.append(el("h3", "train7b against train7 (5-step average)"));
+          box.append(src(`${tb.dir} and ${d.full_training.dir}; each point is the mean of that step and the 4 before it`));
+          box.append(lossChart([
+            ["train7 plain", rolling(old.plain.loss), "#e0a86f", { dash: "5 4", hover: true }],
+            ["train7 experience", rolling(old.experience.loss), "#b25f12", { dash: "5 4" }],
+            ["train7b plain", rolling(B.plain.loss), "#8fb8ea"], ["train7b experience", rolling(B.experience.loss), "#1757ac"],
+          ], { epochSteps: 44, title: "Training loss, 5-step average: train7 (dashed) and train7b (solid)" }));
+        }
+        const rowsOf = (name, x) => [name, `${x.examples} (${x.dropped} dropped)`, x.target_tokens.toLocaleString(), String(x.steps),
+          String(x.points.first5_mean), String(x.points.epoch_mean["1"]), String(x.points.epoch_mean["2"]),
+          String(x.points.epoch_mean["3"]), String(x.points.last5_mean)];
+        box.append(table(["Training and arm", "Rows", "Target tokens", "Steps", "First 5 steps", "Epoch 1 mean", "Epoch 2 mean",
+          "Epoch 3 mean", "Last 5 steps"], [rowsOf("train7b plain", B.plain), rowsOf("train7b experience", B.experience),
+          ...(old ? [rowsOf("train7 plain", old.plain), rowsOf("train7 experience", old.experience)] : [])]));
+        const c = B.plain.config;
+        box.append(el("p", `LoRA r ${c.lora_r}, alpha ${c.lora_alpha} on ${c.target_modules.join(", ")}; lr ${c.lr}, ${c.epochs} epochs, ` +
+          `micro_batch ${c.micro_batch} x grad_accum ${c.grad_accum}, max length ${c.max_length}. Longest row ` +
+          `${tb.longest.tokens.toLocaleString()} tokens (${tb.longest.arm} arm, ${tb.longest.row}): 2 steps, exit ${tb.longest.exit}, ` +
+          `peak ${gb(tb.longest.peak_mib)}.`, "sub"));
+        const per = el("details");
+        per.append(el("summary", "Per-step values (loss, grad norm, learning rate)"));
+        per.append(table(["Step", "Epoch", "Loss plain", "Loss experience", "Grad norm plain", "Grad norm experience", "Learning rate"],
+          B.plain.loss.map((x, i) => {
+            const y = B.experience.loss[i] || {};
+            return [String(x.step), Number(x.epoch).toFixed(2), x.loss.toFixed(4), y.loss != null ? y.loss.toFixed(4) : "-",
+              x.grad_norm.toFixed(3), y.grad_norm != null ? y.grad_norm.toFixed(3) : "-", x.lr == null ? "-" : x.lr.toExponential(2)];
+          })));
+        box.append(per);
+        // Tag check
+        const tc = tb.tag_check, ms = Object.keys(tc.full.results);
+        box.append(el("h3", "Tag check: does the model write <tool_call> itself?"));
+        box.append(src(tc.source));
+        box.append(el("p", `12 training prompts cut just before a tool call, temperature 0. A reply counts as native when the ` +
+          `server parses the call itself (inside the tags); each adapter needs at least ${Math.round(100 * tc.full.verdict.min_share)}%. ` +
+          `Verdict: ${tc.full.verdict.ok ? "pass" : "fail"}. ` + (tc.slim ? (tc.slim_same ? "The released LoRA-only adapters give the same 12 results." :
+          "The released LoRA-only adapters give different results; see tag_check_slim.json.") : ""), "sub"));
+        const cell = (r, want) => (r.native ? (r.name === want ? "call, right tool" : `call, ${r.name}`) :
+          (r.reply_start ? "no native call: text reply" : "no native call: empty reply"));
+        box.append(table(["Prompt", "Expected tool", ...ms], tc.full.expect.map((want, i) =>
+          [String(i + 1), want, ...ms.map((m) => cell(tc.full.results[m][i], want))])));
+        // Steps of the job
+        box.append(el("h3", "Steps of the job (two attempts: the disk filled once)"));
+        box.append(src(tb.dir + "/progress.txt, summary.txt"));
+        const st2 = {}, prow2 = [];
+        for (const x of tb.progress) {
+          if (x.event === "start") st2[x.step] = x.at;
+          else prow2.push([x.step, st2[x.step] || "-", x.at, x.exit == null ? "-" : x.exit,
+            st2[x.step] ? `${Math.round((Date.parse(x.at) - Date.parse(st2[x.step])) / 60000)} min` : "-"]);
+        }
+        box.append(table(["Step", "Start (UTC)", "End (UTC)", "Exit", "Took"], prow2));
+        const ad = tb.adapters;
+        box.append(el("h3", `Adapters: GitHub pre-release ${ad.release}`));
+        box.append(src(ad.checksums_file, [["release", ad.url]]));
+        box.append(table(["Asset", "Size", "SHA-256", "Holds"], ad.assets.map((x) => [x.name,
+          `${Math.round(x.bytes / 1048576)} MiB`, x.sha256, x.holds])));
+        box.append(bullets(tb.reading));
+      }
+
+      // Decisions and what is still to come
+      box.append(el("h2", "Task 7 decisions, newest first"));
+      box.append(src(d.decisions.source));
+      box.append(table(["Date", "Decision", "Why / source"], d.decisions.rows.map((x) => [x.date, { text: x.decision }, x.why])));
+      const ev = d.later.evaluation;
+      box.append(el("h2", "Evaluation v2 (train7b adapters)" + (ev.ready ? "" : ": running, results not in yet")));
+      box.append(el("p", ev.about + (ev.ready ? "" : ` Results will be read from ${ev.dir}.`), "sub"));
+      if (ev.ready) {
+        const pc1 = (k, n) => (n ? `${k}/${n} (${Math.round((100 * k) / n)}%)` : "-");
+        const ci = (c) => (c ? ` [${Math.round(c.lo * 100)}%, ${Math.round(c.hi * 100)}%]` : "");
+        const diff = (c, m = "strict") => (!c ? "-" : (c[m].point == null ? "-" : `${c[m].point >= 0 ? "+" : "−"}${Math.abs(Math.round(c[m].point * 100))} points`) +
+          (c[m].ci95 ? ` [${Math.round(c[m].ci95.lo * 100)}, ${Math.round(c[m].ci95.hi * 100)}], ${Math.round(c[m].ci95.share_above_0 * 100)}% of resamples above 0` : ""));
+        const order = ["base-own+A", "base-own+E", "base-sft+A", "base-sft+E", "plain+A", "plain+E", "exp+A", "exp+E"];
+        const chartRows = (gs, names) => names.filter((g) => gs[g]).map((g) => ({ name: g, n: gs[g].n,
+          strict: gs[g].strict / gs[g].n, end_state: gs[g].success / gs[g].n,
+          strict_ci: [gs[g].ci95.strict.lo, gs[g].ci95.strict.hi] }));
+        box.append(src(ev.source, ev.links ? [["result files", ev.links.results], ["raw records", ev.links.raw]] : []));
+        box.append(el("p", `Runs: grid ${ev.counts.grid} of ${ev.expected.grid}, group D ${ev.counts.d_subset} of ` +
+          `${ev.expected.d_subset}, preview ${ev.counts.preview}. Baseline (pre-registered rule: ${ev.baseline.rule}): ${ev.baseline.pick}.`, "sub"));
+        box.append(el("h3", "Strict pass and end state per group (36 dev tasks x 3 runs)"));
+        box.append(el("p", "Light bar: end state right. Dark bar: strict pass (end state, reply and trajectory checks). Whisker: 95% interval of strict pass (cluster bootstrap over the 12 base scenarios).", "sub"));
+        box.append(groupChart(chartRows(ev.groups, order)));
+        box.append(table(["Group", "Runs", "End state right", "Strict pass [95% interval]"], order.filter((g) => ev.groups[g]).map((g) => {
+          const x = ev.groups[g];
+          return [g, String(x.n), pc1(x.success, x.n), pc1(x.strict, x.n) + ci(x.ci95.strict)];
+        })));
+        const c = ev.contrasts;
+        const bd = ev.breakdown;
+        box.append(el("h3", "Comparisons (A minus B, cluster bootstrap)"));
+        box.append(table(["Comparison", "Strict pass", "End state right"], [
+          ["exp+E minus plain+E (main)", diff(c.main), diff(c.main, "success")],
+          ...Object.entries(c.card_gain).map(([m, x]) => [`card gain, ${m} (E minus A)`, diff(x), diff(x, "success")]),
+          ["exp+A minus plain+A", diff(c.no_card_vs_plain), diff(c.no_card_vs_plain, "success")],
+          [`exp+A minus baseline+A (${ev.baseline.pick})`, diff(c.no_card_vs_baseline), diff(c.no_card_vs_baseline, "success")],
+          ...(bd ? bd.extra_contrasts.map((x) => [x.label, diff(x), diff(x, "success")]) : []),
+        ]));
+
+        // The reading: root causes, then the numbers behind them
+        box.append(el("h3", "Why: the reading (Duet, 2026-12-21)"));
+        if (d.later.reading && d.later.reading.length) box.append(bullets(d.later.reading));
+        if (d.later.qa && d.later.qa.length) {
+          box.append(el("h3", "Questions and answers (Jay, 2026-12-21)"));
+          const ul = el("ul", undefined, "notes");
+          for (const x of d.later.qa) {
+            const m = x.match(/^Q: (.*?) A: (.*)$/);
+            const li = el("li");
+            if (m) li.append(el("b", m[1]), el("br"), document.createTextNode(m[2]));
+            else li.textContent = x;
+            ul.append(li);
+          }
+          box.append(ul);
+        }
+        if (bd) {
+          box.append(src(bd.source));
+          const cellTxt = (x) => (x.n ? `${x.strict} · ${x.success} of ${x.n}` : "-");
+          const shade = (x) => (!x.n ? {} : { bg: `rgba(23, 87, 172, ${(0.08 + 0.5 * x.strict / x.n).toFixed(2)})` });
+          const splitTable = (rows, head) => table([head, ...bd.groups], rows.map((r) => [r.key,
+            ...bd.groups.map((g) => ({ text: cellTxt(r.groups[g]), ...shade(r.groups[g]) }))]));
+          box.append(el("h3", "By base scenario: strict · end state right, of runs"));
+          box.append(el("p", "Each scenario has 3 task variants x 3 runs. STA-3 (order already locked, the customer turns to the profile address) is where exp loses most: end state right every time, strict never.", "sub"));
+          box.append(splitTable(bd.by_scenario, "Scenario"));
+          box.append(el("h3", "By card family and by task variant"));
+          box.append(splitTable(bd.by_card, "Card family"));
+          box.append(splitTable(bd.by_variant, "Variant"));
+        }
+        box.append(el("h3", "Process errors: runs with at least one"));
+        const procKeys = ["unconfirmed_write", "parameter_binding", "missing_dependency", "rule_copied", "write_after_item_modified", "agent_text_unseen_ids"];
+        box.append(table(["Group", ...procKeys.map((k) => k.replace(/_/g, " "))], order.filter((g) => ev.groups[g]).map((g) => {
+          const x = ev.groups[g];
+          return [g, ...procKeys.map((k) => pc1(x.process_runs[k] || 0, x.n))];
+        })));
+        if (bd) box.append(bullets(bd.unconfirmed_contrasts.map((x) =>
+          `${x.label}: ${x.point >= 0 ? "+" : "−"}${Math.abs(Math.round(100 * x.point))} points [${Math.round(100 * x.ci95.lo)}, ${Math.round(100 * x.ci95.hi)}]`)));
+        const tk = Object.keys(ev.groups["exp+E"].targeted || {});
+        if (tk.length) {
+          box.append(el("h3", "Targeted card checks: kept of applicable"));
+          box.append(table(["Check", ...order.filter((g) => ev.groups[g])], tk.map((k) => [k.replace(/_/g, " "),
+            ...order.filter((g) => ev.groups[g]).map((g) => { const t = ev.groups[g].targeted[k]; return t ? `${t[0]}/${t[1]}` : "-"; })])));
+        }
+        const fr = ev.format_runs;
+        if (fr) {
+          box.append(el("h3", "Format: empty replies and recovered calls"));
+          box.append(el("p", "An empty reply is one the harness replaced with \"Sorry, something went wrong on my side. Could you please repeat your last message?\" after two retries. What the model had written: a tool call left inside the unclosed thinking block, thinking only, or a lone </tool_call>. Recovered calls were taken from the reply text because the tags did not parse.", "sub"));
+          box.append(src(fr.source));
+          const fmtRows = (part) => Object.entries(part).map(([g, x]) => [g, String(x.runs),
+            pc1(x.runs_with_placeholder || 0, x.runs), String(x.call_inside_thinking || 0), String(x.thinking_only || 0),
+            String(x.lone_closing_tag || 0), String(x.recovered || 0), String(x.recovered_closing_tag_first || 0)]);
+          const fh = ["Condition", "Runs", "Runs with an empty reply", "call inside thinking", "thinking only", "lone </tool_call>", "Recovered calls", "of which open with </tool_call>"];
+          box.append(table(fh, fmtRows(fr.grid)));
+        }
+        if (ev.gate) box.append(el("p", `Format gate: ${ev.gate.verdict}. ` + Object.entries(ev.gate.models).map(([m, x]) =>
+          `${m} ${x.verdict} (${x.replies} replies${x.reasons.length ? "; " + x.reasons.join("; ") : ""})`).join("; "), "sub"));
+
+        // Example runs
+        if (ev.examples && ev.examples.length) {
+          box.append(el("h3", "Example runs (dev tasks; message numbers count every message of the run)"));
+          const notesEx = d.later.example_notes || {};
+          for (const x of ev.examples) {
+            const det = el("details", undefined, "run");
+            const sum = el("summary");
+            sum.append(el("b", `${x.id}. ${x.title}`), el("span", ` · ${x.task}, ${x.condition}, seed ${x.seed} · end state ${x.reward_db === 1 ? "right" : "wrong"}` +
+              (x.strict_fail.length ? `; fails: ${x.strict_fail.join(", ").replace(/_/g, " ")}` : "; strict pass"), "muted"));
+            det.append(sum);
+            if (notesEx[x.id]) det.append(el("p", notesEx[x.id]));
+            const lines = x.messages.map((m) => {
+              let t = `[${m.i}] ${m.role}: ` + (m.text || "");
+              for (const k of m.calls) t += `\n      call ${k.name} ${k.args}`;
+              if (m.model_wrote !== undefined) t += `\n      (the model had written: ${JSON.stringify(m.model_wrote)})`;
+              return t;
+            });
+            det.append(el("pre", lines.join("\n"), "mat"));
+            det.append(src("raw record", [["file at the pinned commit", x.link]]));
+            box.append(det);
+          }
+        }
+
+        // Group D and the held-out preview, each apart from the main grid
+        box.append(el("h3", "Group D (a summary instead of the card) on the 12 teacher-reference tasks"));
+        const dg = Object.entries(ev.d_subset.groups || {});
+        box.append(dg.length ? table(["Group", "Runs", "End state right", "Strict pass"], dg.map(([g, x]) =>
+          [g, String(x.n), pc1(x.success, x.n), pc1(x.strict, x.n)])) : el("p", "No runs yet.", "sub"));
+        const pv = document.createElement("div");
+        pv.style.cssText = "border: 1px solid #e3e1d8; border-radius: 8px; padding: 4px 14px 10px; margin: 14px 0; background: #fbfaf6";
+        pv.append(el("h3", "Held-out preview (EC-INFEASIBLE, EC-PAYMENT): a separate panel, not part of the main grid"));
+        pv.append(el("p", "Cards the experience model never saw in training, 72 runs per group (8 scenarios x 3 variants x 3 runs). Small sample; the customer simulator is not seeded.", "sub"));
+        const pg = ev.preview.groups || {};
+        if (Object.keys(pg).length) {
+          pv.append(groupChart(chartRows(pg, ["plain+A", "plain+E", "exp+A", "exp+E"])));
+          pv.append(table(["Group", "Runs", "End state right", "Strict pass"], Object.entries(pg).map(([g, x]) =>
+            [g, String(x.n), pc1(x.success, x.n), pc1(x.strict, x.n)])));
+          if (bd) pv.append(table(["Card family", "exp+A", "exp+E", "plain+A", "plain+E"], bd.preview_by_card.map((r) =>
+            [r.key, ...["exp+A", "exp+E", "plain+A", "plain+E"].map((g) => `${r.groups[g].strict} · ${r.groups[g].success} of ${r.groups[g].n}`)])));
+          if (ev.preview.main) pv.append(el("p", `exp+E minus plain+E: strict ${diff(ev.preview.main)}; end state ${diff(ev.preview.main, "success")}.`, "sub"));
+        } else pv.append(el("p", "No runs yet.", "sub"));
+        box.append(pv);
+        if (d.later.next && d.later.next.length) {
+          box.append(el("h3", "Options for the next step (for Jay to decide)"));
+          box.append(bullets(d.later.next));
+        }
+      } else if (d.later.reading && d.later.reading.length) box.append(bullets(d.later.reading));
+      toc(box, box.querySelector(":scope > p.sub"));
+    }
+    // ---- Overview tab (built by tools/review/overview.py from committed analysis files; nothing typed in) ----
+    let overviewData = null;
+    const pc = (x) => Math.round(100 * x) + "%";
+    const signed = (x) => (Math.round(100 * x) > 0 ? "+" : Math.round(100 * x) < 0 ? "−" : "") + Math.abs(Math.round(100 * x));
+    const pts = (x) => signed(x) + " points";
+    // One row per group: the light bar is "end state right", the dark bar inside it is "strict pass" (always the
+    // smaller: strict = end state right and a clean process), with the strict 95% interval as a whisker.
+    function groupChart(groups) {
+      const W = 940, rowH = 30, left = 150, right = 215, top = 8, H = top + groups.length * (rowH + 10) + 34;
+      const sx = (W - left - right) / 1;
+      const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", role: "img",
+        "aria-label": "Strict pass and end state right per group, with 95% intervals for strict pass" });
+      for (let v = 0; v <= 1.0001; v += 0.25) {
+        const x = left + v * sx;
+        svg.append(svgEl("line", { x1: x, x2: x, y1: top - 2, y2: H - 30, stroke: v ? "#e7e7e7" : "#c2c2c2" }));
+        svg.append(svgEl("text", { x, y: H - 14, "text-anchor": "middle", class: "axis" }, pc(v)));
+      }
+      groups.forEach((g, i) => {
+        const y = top + i * (rowH + 10);
+        svg.append(svgEl("text", { x: left - 10, y: y + rowH / 2 + 4, "text-anchor": "end" }, g.name));
+        svg.append(svgEl("rect", { x: left, y, width: g.end_state * sx, height: rowH, rx: 3, fill: "#cce3fd" }));
+        svg.append(svgEl("rect", { x: left, y: y + 6, width: g.strict * sx, height: rowH - 12, rx: 2, fill: "#1757ac" }));
+        const [lo, hi] = g.strict_ci, cy = y + rowH / 2;
+        svg.append(svgEl("line", { x1: left + lo * sx, x2: left + hi * sx, y1: cy, y2: cy, stroke: "#0b0b0b", "stroke-width": 1.5 }));
+        for (const v of [lo, hi])
+          svg.append(svgEl("line", { x1: left + v * sx, x2: left + v * sx, y1: cy - 6, y2: cy + 6, stroke: "#0b0b0b", "stroke-width": 1.5 }));
+        svg.append(svgEl("text", { x: W - right + 10, y: y + rowH / 2 + 4 },
+          `${pc(g.strict)} strict · ${pc(g.end_state)} end state`));
+        const hit = svgEl("rect", { x: 0, y, width: W, height: rowH, fill: "transparent" });
+        tipOn(hit, `${g.name}: strict ${pc(g.strict)} (95% interval ${pc(lo)} to ${pc(hi)}), end state right ` +
+          `${pc(g.end_state)}, ${g.n} runs`);
+        svg.append(hit);
+      });
+      return svg;
+    }
+    // v4 (2026-12-23): both arms trained on the teacher's reasoning, evaluated once on the 40 official test tasks.
+    function renderV4(box, v) {
+      const by = Object.fromEntries(v.groups.map((g) => [g.group, g]));
+      const main = v.comparisons.find((c) => c.main);
+      box.append(el("h2", "Main result: v4, trained on the teacher's reasoning (40 test tasks)"));
+      const tiles = el("div", undefined, "tiles");
+      const add = (label, val, sub) => {
+        const x = el("div", undefined, "tile");
+        x.append(el("small", label), el("b", val), el("span", sub, "delta"));
+        tiles.append(x);
+      };
+      if (by["exp:G"] && by["plain:G"]) add("Strict pass with the card: exp vs plain",
+        `${pc(by["exp:G"].strict)} vs ${pc(by["plain:G"].strict)}`, `${by["exp:G"].n} runs each`);
+      if (main) add("exp minus plain, card given (main)", pts(main.strict),
+        `95% interval ${signed(main.strict_ci[0])} to ${pts(main.strict_ci[1])}; end state ${pts(main.end_state)}`);
+      const sftGain = v.comparisons.find((c) => c.a === "plain:A" && c.b === "base-own:A");
+      if (sftGain) add("SFT on the teacher's reasoning (plain minus untrained)", pts(sftGain.strict),
+        `95% interval ${signed(sftGain.strict_ci[0])} to ${pts(sftGain.strict_ci[1])}, no card`);
+      box.append(tiles);
+      box.append(el("p", "Training on the teacher's reasoning lifts the student from about 12% to about 72% strict " +
+        "pass, but training with the grounding card (exp) does no better than plain training, and the card in the " +
+        "prompt adds nothing to either adapter. The mistake the card is about (an id not copied from a tool result) " +
+        "has almost gone after SFT: runs with an id problem " + Object.entries(v.id_problem_runs)
+          .map(([k, [a, n]]) => `${k.replace(":A", ", no card").replace(":G", ", card")} ${a}/${n}`).join(" · ") + ".", "sub"));
+      const ch = el("div", undefined, "chart");
+      ch.append(legend([["Strict pass", "#1757ac"], ["End state right", "#cce3fd"]]), groupChart(v.groups));
+      box.append(ch);
+      box.append(el("p", `${v.runs} runs on ${v.tasks} tasks: 10 per task and condition for plain and exp, 5 for the ` +
+        `untrained student (base-own). Whisker: 95% cluster-bootstrap interval for strict pass (${v.resamples.toLocaleString()} ` +
+        "resamples over the tasks).", "sub"));
+      box.append(table(["Comparison", "Strict (points)", "End state (points)"], v.comparisons.map((c) => [
+        `${c.a} minus ${c.b}${c.name ? " (" + c.name + ")" : ""}`,
+        `${signed(c.strict)} [${signed(c.strict_ci[0])}, ${signed(c.strict_ci[1])}]`,
+        `${signed(c.end_state)} [${signed(c.end_state_ci[0])}, ${signed(c.end_state_ci[1])}]`])));
+      const notes = [];
+      if (v.task_level) notes.push(`Task by task (${v.task_level.rule}): exp with the card is better than plain on ` +
+        `${v.task_level.exp_better} tasks, worse on ${v.task_level.exp_worse}, similar on ${v.task_level.similar}. ` +
+        `The same adapter with the card on and off moves ${v.task_level.yardstick_moved} tasks, so these are run-to-run noise.`);
+      const fmt = Object.entries(v.call_shares).map(([m, s]) =>
+        `${m} ${pc(s.proper)} native, ${pc(s.tagged)} tagged, ${pc(s.recovered)} recovered`).join("; ");
+      notes.push("Tool calls: " + fmt + ". Tagged = a correct call with a mismatched closing tag, counted as the " +
+        "model's own format since decision D22 (made after the first format gate, before any test run).");
+      box.append(bullets(notes));
+      const src = el("p", undefined, "src");
+      src.append(`Source: ${v.source} (scripts/v4_eval_breakdown.py, from the pre-registered analysis). Reading and examples: ${v.reading}.`);
+      box.append(src);
+    }
+    // Why training with the card didn't help: the teacher hardly named it (tools/review/teacher_card_use.py).
+    function renderTeacherCard(box, t, idProblems) {
+      box.append(el("h2", "A likely reason the card didn't help in v4: the teacher hardly looked at it"));
+      const no = t.teacher["without the card"], yes = t.teacher["with the card"];
+      const exp = t.test["exp:G_grounding"], raw = t.test["base-own:G_grounding"];
+      const tiles = el("div", undefined, "tiles");
+      for (const [label, val, sub] of [
+        ["Teacher's training chats whose thinking names the card", `${t.named} of ${t.chats}`, `the card decided the next step in ${t.decided}`],
+        ["Test chats where the student trained on them names it", `${exp.named} of ${exp.chats}`, "v4 experience, card in every prompt"],
+        ["Teacher chats with a made-up ID, which this card is about", `${no.made_up_id} vs ${yes.made_up_id}`, `without and with the card, of ${no.chats} each`],
+      ]) {
+        const x = el("div", undefined, "tile");
+        x.append(el("small", label), el("b", val), el("span", sub, "delta"));
+        tiles.append(x);
+      }
+      box.append(tiles);
+      box.append(el("p", "v4 experience learned from the teacher's thinking, with the grounding card in the prompt of every chat. " +
+        "But the card told the teacher to do what it already did, nothing asked it to look at the card, and chats were kept " +
+        "for their result, not their thinking. So the student could learn the whole job without reading the card. This fits the result " +
+        "above, but it isn't proven.", "sub"));
+      box.append(el("h3", `The ${t.named} chats, and what the card was used for`));
+      box.append(table(["Task", "What the teacher was working out", "What it wrote about the card", "Did the card decide the next step?"],
+        t.found.map((f) => [f.task, f.about, `“${f.quote}”`, f.decided === "yes" ? `Yes. ${f.then}` : `No. ${f.then}`.trim()])));
+      const rows = box.lastElementChild.querySelectorAll("tr");
+      t.found.forEach((f, i) => {
+        const a = el("a", f.task);
+        a.href = "#run=" + encodeURIComponent(f.run).replace(/%2F/g, "/").replace(/%3A/g, ":");
+        a.title = "Open this chat";
+        rows[i + 1].firstElementChild.replaceChildren(a);
+        rows[i + 1].querySelectorAll("td").forEach((td) => { td.style.textAlign = "left"; td.style.whiteSpace = "normal"; });
+      });
+      const r = idProblems["base-own:G"], n = idProblems["base-own:A"];
+      box.append(bullets([
+        "How it was counted: a word search for the card's title, its own sentences and \u201cthe notes say\u201d. Every hit in the " +
+          "teacher's chats was then read by an AI reader (Claude). The test chats were only counted, not read.",
+        "Naming a card isn't the same as using it. The untrained student had an ID problem in " + `${r[0]} of ${r[1]} runs with the card ` +
+          `and ${n[0]} of ${n[1]} without, and named the card in only ${raw.named} of ${raw.chats}.`,
+      ]));
+      const src = el("p", undefined, "src");
+      const all = el("a", `all ${t.chats} chats`);
+      all.href = "#Trajectories";
+      src.append("Source: data/analysis/v4-teacher-card-use.json (tools/review/teacher_card_use.py). To check the rest, ", all,
+        " are in Trajectories: search for v4-teacher-demos.");
+      box.append(src);
+    }
+    function renderOverview(d) {
+      const box = $("#analysis");
+      box.replaceChildren(el("div", undefined, "tip"));
+      box.append(el("h2", "Overview"));
+      box.append(el("p", "Experience cards are short notes of what a stronger teacher model did right, distilled from " +
+        "its runs. This site records whether they help a smaller student agent on τ²-bench retail tasks: first by " +
+        "putting a card in the student's prompt (Task 5, analysed in Task 6), then by training the student on the " +
+        "teacher's runs (Task 7). Train and dev tasks throughout, except the final v4 evaluation, which ran once on the " +
+        "40 official test tasks (aggregates only on this page). Every number below is read from committed files when the " +
+        "site is built; the file is named under each block.", "sub"));
+      if (d.v4) renderV4(box, d.v4);
+      if (d.v4 && d.v4.teacher_card) renderTeacherCard(box, d.v4.teacher_card, d.v4.id_problem_runs);
+      const c = d.campaign;
+      if (c) {
+        const byG = Object.fromEntries(c.groups.map((g) => [g.group, g]));
+        const top = c.groups.find((g) => g.group === "E"), base = byG[c.base], diff = c.minus_base.E;
+        box.append(el("h2", "Earlier result: the card in the prompt (Task 5, dev tasks)"));
+        const tiles = el("div", undefined, "tiles");
+        const add = (label, v, sub) => {
+          const x = el("div", undefined, "tile");
+          x.append(el("small", label), el("b", v), el("span", sub, "delta"));
+          tiles.append(x);
+        };
+        if (top && base) add(`Strict pass, ${top.name} vs ${base.name}`, `${pc(top.strict)} vs ${pc(base.strict)}`,
+          `${top.n} and ${base.n} runs`);
+        if (diff) add(`${top ? top.name : "E"} minus ${base ? base.name : c.base}, strict`, pts(diff.strict),
+          `95% interval ${signed(diff.strict_ci[0])} to ${pts(diff.strict_ci[1])}; end state right ${pts(diff.end_state)}`);
+        if (c.teacher) add("Teacher on the same tasks, strict", c.teacher.map((t) => pc(t.strict)).join(" / "),
+          c.teacher.map((t) => `${t.name} ${t.n} runs`).join(" · "));
+        if (c.decision) add("Pre-registered decision rules point to", c.decision, "Task 6 report; Jay and Claude decide");
+        box.append(tiles);
+        box.append(el("p", `${c.runs} student runs: ${c.groups.length} groups, each task in ${c.clusters} base ` +
+          "scenarios × direct / adapt / not_apply. Dark bar: strict pass (end state right and a clean process). " +
+          "Light bar: end state right (DB check alone). Whisker: 95% cluster-bootstrap interval for strict pass " +
+          `(${c.resamples.toLocaleString()} resamples over the ${c.clusters} base scenarios). Hover a row for numbers.`, "sub"));
+        const ch = el("div", undefined, "chart");
+        ch.append(legend([["Strict pass", "#1757ac"], ["End state right", "#cce3fd"]]), groupChart(c.groups));
+        box.append(ch);
+        const more = el("p", undefined, "src");
+        more.append(`Source: ${c.source} and ${c.report} (scripts/diagnostic_analysis.py, campaign ${c.campaign}). `,
+          button("Every run of this campaign, with why each failed →", () => goTo(DETAIL), "linkish"));
+        box.append(more);
+      }
+      if (d.sft) {
+        box.append(el("h2", "Where Task 7 (SFT) stands"));
+        box.append(bullets(d.sft.status));
+        const more = el("p", undefined, "src");
+        more.append(`Source: ${d.sft.source}. `, button("Training data, trainings, loss curves and decisions →", () => goTo(SFT_TAB), "linkish"));
+        box.append(more);
+      }
+      box.append(el("h2", "What each page shows"));
+      const ul = el("ul", undefined, "pages");
+      for (const [k, about] of [
+        [GAPS_TAB, "What the untrained student and the SFT agent get wrong, how often they follow the old cards' rules, and every run behind each number."],
+        [DETAIL, "Every student run, round by round, including the Task 5 campaign and the teacher reference: " +
+          "results per group, why runs failed, and each conversation."],
+        [MATERIALS, "Each card's rules, the teacher runs it was built from, what each group is given, and its 12 controlled tasks."],
+        [SFT_TAB, "Task 7: training data, the smoke run, both trainings with their loss curves, the tag check, the v1 format gate, decisions and the evaluation."],
+        ["Trajectories", "The teacher demonstrations and the first smoke runs, one record per run, searchable."],
+        ["Dataset", "Every task with where it came from, its definition and how it is scored."],
+        ["Run status", "Cost, funnel and check reports from the early teacher and smoke campaigns."],
+      ]) {
+        const li = el("li");
+        li.append(button(k, () => goTo(k), "linkish"), " " + about);
+        ul.append(li);
+      }
+      box.append(ul);
+      if (c) {
+        box.append(el("h2", "Words used on every page"));
+        const dl = el("dl", undefined, "gloss");
+        for (const [t, v] of [
+          ["Groups", c.groups.map((g) => g.name).join(", ") + ". Every group has the full base policy; A adds " +
+            "nothing, B–D are controls of about the same length (checklist, excerpts, summary), E adds the card " +
+            "(in the Task 5 campaign: EC-GROUNDED plus the task's card, cards v6). Later smoke rounds " +
+            "add G–J (grounding card and card versions); Experience cards lists them all."],
+          ["Strict pass", "End state right and a clean process: no failed or unconfirmed write, no id the agent never read."],
+          ["End state right", "The database after the conversation matches the reference (DB check)."],
+          ["direct / adapt / not_apply", "Each base scenario in three versions: the card applies as written, applies " +
+            "with a change, or does not apply."],
+          ["Teacher / student", "Teacher: DeepSeek V4 Pro. Student: DeepSeek-R1-Distill-Qwen-14B."],
+        ]) dl.append(el("dt", t), el("dd", v));
+        box.append(dl);
+      }
+      toc(box, box.querySelector(":scope > p.sub"));
+    }
+    // ---- Gaps tab (data/analysis/gap_detail.json, built by tools/review/gap_detail.py) ----
+    let gapData = null;
+    const gapView = { tasks: "shared", runs: "all", column: "untrained_none" };
+    const GAP_RUNS = {
+      all: ["All runs", () => true],
+      failed: ["Failed runs", (r) => !r.passed],
+      wrong: ["Job ended wrong", (r) => !r.end_right],
+      check: ["Job done, but a check failed", (r) => r.end_right && !r.passed],
+    };
+    const outcomeOf = (r) => (r.passed ? ["passed", "ok"] : r.end_right ? ["job done, a check failed", "bad"] : ["job ended wrong", "bad"]);
+    const NAMES_CARD = /(\bEC-[A-Z]+|the notes|in the notes|notes say|the note )/i;
+    const lowerFirst = (s) => s[0].toLowerCase() + s.slice(1);  // keeps "ID" in capitals
+    const percent = (part, whole) => (whole ? Math.round((100 * part) / whole) + "%" : "–");
+
+    // One conversation. `marks` are the messages this view is about; `tags` name every other gap at its message.
+    async function drawGapChat(parent, run, marks) {
+      const box = el("div", "Loading the conversation…", "conv");
+      parent.append(box);
+      const item = run.link && all.find((i) => i.kind === "Trajectories" && runKey(i) === run.link);
+      if (!item) {
+        box.textContent = "This conversation was never pushed to the repo. It is only on the GPU machine (017), so only the check results are here.";
+        return;
+      }
+      let turns;
+      try {
+        turns = (await get("/api/item/" + item.id)).body["Recorded turns"] || [];
+      } catch (e) {
+        box.textContent = "Could not load the conversation: " + e.message;
+        return;
+      }
+      box.replaceChildren();
+      const open = el("a", "Open in Trajectories");
+      open.href = runLink(item);
+      box.append(open);
+      const tags = {};
+      for (const gap of gapData.gaps) for (const m of run.gaps[gap.key] || []) (tags[m.message] ??= new Set()).add(gap.short);
+      const put = (text, cls, limit) => {
+        const node = el("div", undefined, "m " + cls);
+        const long = limit && text.length > limit;
+        const body = el("span", long ? text.slice(0, limit) + "… " : text);
+        node.append(body);
+        if (long) node.append(button("show all", (e) => { body.textContent = text; e.target.remove(); }, "linkish"));
+        box.append(node);
+        return node;
+      };
+      let first = null;
+      turns.forEach((msg, i) => {
+        const here = marks.filter((m) => m.message === i), start = box.children.length;
+        if (msg.held_back) put(msg.held_back.reply || "", "held", 700);
+        if (msg.reasoning) {
+          const think = el("details", undefined, "think");
+          think.append(el("summary", "Thinking" + (NAMES_CARD.test(msg.reasoning) ? " (names the card)" : "")), el("div", msg.reasoning));
+          box.append(think);
+        }
+        if (msg.content) put(msg.content, msg.role === "assistant" ? "student" : msg.role === "user" ? "customer" : "result",
+          msg.role === "tool" ? 260 : 0);
+        for (const c of msg.tool_calls || []) put(c.name + " " + JSON.stringify(c.arguments ?? {}), "call", 500);
+        if (tags[i] && box.children.length > start) {
+          const row = el("div", undefined, "gaptags");
+          for (const name of tags[i]) row.append(el("span", name, "badge"));
+          box.append(row);
+        }
+        if (here.length) {
+          for (const node of [...box.children].slice(start)) if (node.classList.contains("m")) node.classList.add("hit");
+          for (const m of here) box.append(el("div", m.text, "why"));
+          first = first || box.children[start];
+        }
+      });
+      for (const m of marks.filter((x) => x.message === null || x.message === undefined)) box.prepend(el("div", m.text, "why"));
+      if (first) first.scrollIntoView({ block: "center" });
+    }
+
+    // The panel that lists the runs behind a number. `evidence(run)` gives [{message, text}] for this view.
+    function openGapRuns({ title, note, runs, evidence, link }) {
+      document.querySelector("#gapruns")?.remove();
+      const panel = el("aside", undefined, "gappanel");
+      panel.id = "gapruns";
+      panel.setAttribute("role", "dialog");
+      panel.setAttribute("aria-label", title);
+      const back = document.activeElement;
+      const close = () => {
+        panel.remove();
+        document.removeEventListener("keydown", onKey);
+        if (location.hash.startsWith("#gaps=")) history.replaceState(null, "", "#Gaps");
+        back?.focus?.({ preventScroll: true });
+      };
+      const onKey = (e) => { if (e.key === "Escape") close(); };
+      document.addEventListener("keydown", onKey);
+      const head = el("div", undefined, "gaphead");
+      const shut = button("Close", close);
+      head.append(el("h2", title), shut);
+      panel.append(head);
+      if (note) panel.append(el("p", note, "sub"));
+      const bar = el("div", undefined, "cardpick"), list = el("div", undefined, "runs"), count = el("p", "", "sub");
+      const pick = (label, options) => {
+        const s = el("select");
+        s.setAttribute("aria-label", label);
+        for (const [value, text] of options) s.add(new Option(text, value));
+        s.onchange = () => { shown = 25; fill(); };
+        bar.append(s);
+        return s;
+      };
+      const tally = (values) => [...values.reduce((m, v) => m.set(v, (m.get(v) || 0) + 1), new Map())];
+      const byTask = pick("Task", [["", "Every task"], ...tally(runs.map((r) => r.task)).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+        .map(([t, n]) => [t, `${t} (${n})`])]);
+      const byGap = pick("Also shows", [["", "With any other gap"], ...gapData.gaps.map((g) => [g, runs.filter((r) => r.gaps[g.key]).length])
+        .filter(([, n]) => n && n < runs.length).sort((a, b) => b[1] - a[1]).map(([g, n]) => [g.key, `Also: ${g.name} (${n})`])]);
+      let shown = 25;
+      const task = Object.fromEntries(gapData.tasks.map((t) => [t.task, t]));
+      const source = Object.fromEntries(gapData.sources.map((s) => [s.key, s]));
+      const column = Object.fromEntries(gapData.columns.map((c) => [c.key, `${c.agent}, ${c.cards}`]));
+      const fill = () => {
+        const kept = runs.filter((r) => (!byTask.value || r.task === byTask.value) && (!byGap.value || r.gaps[byGap.value]));
+        count.textContent = `${kept.length} of ${runs.length} runs. Open one to read the conversation at the marked message.`;
+        list.replaceChildren();
+        for (const run of kept.slice(0, shown)) {
+          const marks = evidence(run), [outcome, cls] = outcomeOf(run);
+          const det = el("details", undefined, "run");
+          const sum = el("summary");
+          sum.append(el("b", `${run.task} · ${source[run.source].name}, run ${run.trial + 1}`), el("span", outcome, "chip " + cls),
+            el("div", marks[0]?.text || task[run.task].situation, "muted gapwhy"));
+          det.append(sum);
+          det.addEventListener("toggle", () => {
+            if (!det.open || det.querySelector(".conv")) return;
+            const facts = el("ul");
+            facts.append(el("li", `${column[run.column]}. ${task[run.task].situation}`),
+              el("li", "Needed: " + (task[run.task].needed.join("; ") || "no change")),
+              el("li", "Gaps in this run: " + (gapData.gaps.filter((g) => run.gaps[g.key]).map((g) => lowerFirst(g.name)).join(", ") || "none")));
+            if (run.read) facts.append(el("li", `First mistake, from reading the run: ${run.read.first.why}` +
+              (run.read.first.message != null ? ` (message ${run.read.first.message})` : "")));
+            if (run.card_read) facts.append(el("li", run.card_read.rule ? `The card's rule on it: “${run.card_read.rule}” ${run.card_read.note}`
+              : `The card has no rule on it. ${run.card_read.note}`));
+            det.append(facts);
+            drawGapChat(det, run, marks);
+          });
+          list.append(det);
+        }
+        if (kept.length > shown) list.append(button(`Show ${Math.min(25, kept.length - shown)} more`, () => { shown += 25; fill(); }));
+      };
+      fill();
+      panel.append(bar, count, list);
+      document.body.append(panel);
+      shut.focus({ preventScroll: true });
+      if (link) history.replaceState(null, "", "#gaps=" + link);
+    }
+
+    function renderGaps(d) {
+      const box = $("#analysis");
+      box.replaceChildren(el("div", undefined, "tip"));
+      const shared = new Set(d.shared_tasks), opened = {};
+      const names = Object.fromEntries([...d.gaps, ...d.reading_only].map((g) => [g.key, g.name]));
+      names.other = "Something else, or no clear mistake";
+      const label = Object.fromEntries(d.columns.map((c) => [c.key, `${c.agent}, ${c.cards}`]));
+      const inTasks = d.runs.filter((r) => gapView.tasks === "all" || shared.has(r.task));
+      const inView = inTasks.filter(GAP_RUNS[gapView.runs][1]);
+      const pool = (column, needsChat, from = inView) => from.filter((r) => r.column === column && (!needsChat || r.link));
+
+      // A number that opens its runs. `id` makes the link: #gaps=<id>/<column>.
+      const cell = (id, title, group, hit, evidence, { note, text, share } = {}) => {
+        const td = el("td"), runs = group.filter(hit);
+        if (!group.length) { td.append(el("span", "–", "muted")); return td; }
+        const part = share ?? runs.length / group.length, tone = shade(part);
+        const go = () => openGapRuns({ title, note, runs, evidence, link: id });
+        opened[id] = go;
+        const b = button("", go, "gapcell");
+        td.style.background = tone.bg;
+        b.style.color = tone.ink;
+        b.append(...(text || [el("b", percent(runs.length, group.length)), el("small", `${runs.length}/${group.length}`)]));
+        b.title = `${title}: ${runs.length} runs. Click to read them.`;
+        b.disabled = !runs.length;
+        td.append(b);
+        return td;
+      };
+      const grid = (head, rows) => {
+        const t = el("table", undefined, "gaps"), tr = el("tr");
+        head.forEach((h) => tr.append(el("th", h)));
+        t.append(tr, ...rows);
+        const w = el("div", undefined, "scroll");
+        w.append(t);
+        box.append(w);
+        return t;
+      };
+      const row = (name, meaning, cells, badge) => {
+        const tr = el("tr"), td = el("td", undefined, "l");
+        td.append(el("b", name));
+        if (badge) td.append(el("span", badge, "badge"));
+        if (meaning) td.append(el("div", meaning, "muted"));
+        tr.append(td, ...cells);
+        return tr;
+      };
+      const band = (text, span) => {
+        const tr = el("tr"), th = el("th", text, "l");
+        th.colSpan = span;
+        tr.append(th);
+        return tr;
+      };
+      const heads = d.columns.map((c) => label[c.key]);
+
+      box.append(el("h2", "Gaps"));
+      box.append(el("p", "What the agent gets wrong on the controlled dev tasks, with and without the old cards, and whether it follows the " +
+        "rules those cards state. Click any number to read the runs behind it. No test task is on this page.", "sub"));
+
+      // The headline numbers, computed from the same runs as the tables.
+      const of = (column, needsChat = true) => pool(column, needsChat, d.runs.filter((r) => shared.has(r.task)));
+      const share = (gap, column) => percent(of(column).filter((r) => r.gaps[gap]).length, of(column).length);
+      const several = (r) => d.gaps.filter((g) => !g.result && r.gaps[g.key]).length;
+      const wrong = d.runs.filter((r) => r.read && r.column.startsWith("sft") && !r.end_right);
+      const read = d.runs.filter((r) => r.card_read && r.column === "untrained_cards" && !r.end_right), plain = read.filter((r) => r.card_read.covered === "yes");
+      const knew = plain.filter((r) => ["said_not_done", "believed_done"].includes(r.card_read.why)).length;
+      const better = d.rules.filter((r) => r.change?.interval?.[0] > 0), tested = d.rules.filter((r) => r.change);
+      box.append(bullets([
+        `The untrained student usually shows several gaps at once: ${of("untrained_none").filter((r) => several(r) > 1).length} of its ${of("untrained_none").length} runs without a card have two or more.`,
+        `Three of its four biggest gaps aren't counted by the run checks: talking instead of acting (${share("talks", "untrained_none")}), not verifying the customer first (${share("unverified", "untrained_none")}) and asking the customer for an ID (${share("asks_id", "untrained_none")}).`,
+        `When the SFT agent ends a job wrong, the most common first mistake is misreading facts it was shown: ${wrong.filter((r) => r.read.first.gap === "misreads").length} of ${wrong.length} runs, over all ${d.tasks.length} tasks.`,
+        `With the old cards, the untrained student follows ${better.length} of ${tested.length} card rules clearly more often. All ${better.length} are about looking something up instead of guessing or asking.`,
+        `When it ends a job wrong with the old cards, the card usually had the answer: in ${plain.length} of ${read.length} runs it had a plain rule against the first mistake. In ${knew} of those ${plain.length}, the student said the right step and did something else, or thought it had already done it.`,
+      ]));
+
+      const bar = el("div", undefined, "cardpick");
+      const choose = (aria, options, value, set) => {
+        const s = el("select");
+        s.setAttribute("aria-label", aria);
+        for (const [v, t] of options) s.add(new Option(t, v, false, v === value));
+        s.onchange = () => { set(s.value); const y = scrollY; renderGaps(d); scrollTo(0, y); };
+        return s;
+      };
+      bar.append(choose("Tasks", [["shared", `The ${shared.size} tasks both agents ran`], ["all", `All ${d.tasks.length} dev tasks`]], gapView.tasks, (v) => (gapView.tasks = v)),
+        choose("Runs", Object.entries(GAP_RUNS).map(([k, [t]]) => [k, t]), gapView.runs, (v) => (gapView.runs = v)));
+
+      box.append(el("h2", "Every gap, by agent"), el("p", "Share of runs that show each gap. A run can show several. " +
+        "“New” gaps aren't counted by the run checks, so on their own they never fail a run.", "sub"), bar);
+      const gapRows = (result) => d.gaps.filter((g) => g.result === result)
+        .map((g) => [g, pool("untrained_none", g.needs_chat).filter((r) => r.gaps[g.key]).length])
+        .sort((a, b) => b[1] - a[1])
+        .map(([g]) => row(g.name, g.meaning, d.columns.map((c) => cell(`gap/${g.key}/${c.key}`, `${g.name} · ${label[c.key]}`,
+          pool(c.key, g.needs_chat), (r) => r.gaps[g.key], (r) => r.gaps[g.key] || [], { note: g.meaning + " How it's counted: " + g.counted })), g.new ? "new" : ""));
+      grid(["Gap", ...heads], [
+        band("How the runs ended", 5),
+        ...[["passed", "Passed", "The job is done and every check passes.", (r) => r.passed],
+          ["check", "Job done, but a check failed", "The final shop state is right. The run fails on something along the way.", (r) => r.end_right && !r.passed],
+          ["wrong", "Job ended wrong", "The final shop state is wrong.", (r) => !r.end_right]].map(([k, n, m, hit]) =>
+          row(n, m, d.columns.map((c) => cell(`end/${k}/${c.key}`, `${n} · ${label[c.key]}`, pool(c.key), hit,
+            (r) => (r.read ? [{ message: r.read.first.message, text: r.read.first.why }] : []))))),
+        band("What it does wrong", 5), ...gapRows(false),
+        band("What that leads to", 5), ...gapRows(true)]);
+
+      box.append(el("h2", "Where failed runs first went wrong"));
+      const twice = d.agreement.first_mistake;
+      box.append(el("p", `From reading all ${d.runs.filter((r) => r.read).length} failed runs with a conversation, start to end. The readers were AI helpers, ` +
+        `not people` + (twice ? `; a second reader who hadn't seen the answers named the same first mistake in ${twice.same} of ${twice.runs} runs` : "") +
+        ". The checks can't find most misreadings, so this is the place to see them.", "sub"));
+      const codes = [...new Set(d.runs.filter((r) => r.read).map((r) => r.read.first.gap))];
+      const firsts = (c) => pool(c).filter((r) => r.read);
+      const firstRows = codes.map((k) => [k, d.columns.reduce((n, c) => n + firsts(c.key).filter((r) => r.read.first.gap === k).length, 0)])
+        .filter(([, n]) => n).sort((a, b) => b[1] - a[1]).map(([k]) => row(names[k] || k, d.reading_only.find((g) => g.key === k)?.meaning || "",
+          d.columns.map((c) => cell(`first/${k}/${c.key}`, `First mistake: ${lowerFirst(names[k] || k)} · ${label[c.key]}`, firsts(c.key),
+            (r) => r.read.first.gap === k, (r) => [{ message: r.read.first.message, text: r.read.first.why }]))));
+      const doubt = [["check", "The reader doubts the check", "The agent seems to have done everything right, or its slip was harmless."],
+        ["customer", "The simulated customer caused it", "It left early or went against its instructions."]].map(([k, n, m]) =>
+        row(n, m, d.columns.map((c) => cell(`fault/${k}/${c.key}`, `${n} · ${label[c.key]}`, firsts(c.key), (r) => r.read.fault === k,
+          (r) => [{ message: r.read.first.message, text: r.read.note || r.read.first.why }]))));
+      grid(["First mistake", ...heads], [...firstRows, band("Not clearly the agent's fault", 5), ...doubt]);
+
+      // Several gaps at once: per run, then per task.
+      const behaviours = d.gaps.filter((g) => !g.result);
+      box.append(el("h2", "Runs and tasks with more than one gap"));
+      box.append(el("p", "Counts what the agent does wrong, not what it leads to. Only runs with a conversation, since most gaps need one.", "sub"));
+      const sizes = [0, 1, 2, 3, 4, 5, 6];
+      grid(["Gaps in one run", ...heads], sizes.map((n) => row(n === 6 ? "6 or more" : String(n), "", d.columns.map((c) =>
+        cell(`count/${n}/${c.key}`, `${n === 6 ? "6 or more" : n} gap${n === 1 ? "" : "s"} in one run · ${label[c.key]}`, pool(c.key, true),
+          (r) => (n === 6 ? several(r) >= 6 : several(r) === n), (r) => behaviours.flatMap((g) => r.gaps[g.key] || []))))));
+      const which = el("div", undefined, "cardpick");
+      which.append(choose("Agent for the task table", d.columns.map((c) => [c.key, label[c.key]]), gapView.column, (v) => (gapView.column = v)));
+      box.append(el("h3", "By task"), which);
+      const group = pool(gapView.column, true), byTask = new Map();
+      for (const r of group) byTask.set(r.task, [...(byTask.get(r.task) || []), r]);
+      const taskInfo = Object.fromEntries(d.tasks.map((t) => [t.task, t]));
+      const taskRows = [...byTask].map(([t, runs]) => {
+        const often = behaviours.filter((g) => runs.filter((r) => r.gaps[g.key]).length * 2 >= runs.length).length;
+        return { t, runs, often, total: runs.reduce((n, r) => n + several(r), 0) / runs.length };
+      }).sort((a, b) => b.often - a.often || b.total - a.total);
+      const many = taskRows.filter((x) => x.often > 1).length;
+      box.append(el("p", `${many} of ${taskRows.length} tasks show two or more gaps in at least half their runs. Each cell is the number of runs with that gap.`, "sub"));
+      const tasksTable = grid(["Task", "Gaps in half its runs", ...behaviours.map((g) => g.short)], taskRows.map(({ t, runs, often }) => {
+        const tr = row(t, taskInfo[t].situation, [cell(`task/${t}/${gapView.column}`, `${t} · ${label[gapView.column]}`, runs, () => true,
+          (r) => behaviours.flatMap((g) => r.gaps[g.key] || []), { note: "Needed: " + (taskInfo[t].needed.join("; ") || "no change"),
+            text: [el("b", String(often))], share: often / behaviours.length })]);
+        for (const g of behaviours) tr.append(cell(`taskgap/${t}/${g.key}/${gapView.column}`, `${t}: ${lowerFirst(g.name)} · ${label[gapView.column]}`, runs,
+          (r) => r.gaps[g.key], (r) => r.gaps[g.key] || [], { text: [el("b", String(runs.filter((r) => r.gaps[g.key]).length)), el("small", "/" + runs.length)] }));
+        return tr;
+      }));
+      tasksTable.classList.add("bytask");
+
+      // Card rules.
+      box.append(el("h2", "Does it follow the old cards?"));
+      box.append(el("p", "How often each rule was followed in the runs where it applied, before and after the agent had the cards. Click a number to read " +
+        "the runs that broke the rule. The change is for the untrained student, with a 95% interval; rules that only a few scenarios test have none.", "sub"));
+      const ruled = (c, rule) => pool(c, rule.needs_chat).filter((r) => r.rules[rule.key]);
+      grid(["Rule, in the card's words", heads[0], heads[1], "Change", heads[2], heads[3]], [...d.rules]
+        .sort((a, b) => (b.change?.points ?? -99) - (a.change?.points ?? -99)).map((rule) => {
+          const cells = d.columns.map((c) => {
+            const runs = ruled(c.key, rule), kept = runs.filter((r) => r.rules[rule.key].followed).length;
+            return cell(`rule/${rule.key}/${c.key}`, `Broke “${rule.quote}” · ${label[c.key]}`, runs, (r) => !r.rules[rule.key].followed,
+              (r) => [r.rules[rule.key]], { note: `${rule.card}. ${rule.applies}`, share: runs.length ? kept / runs.length : 0,
+                text: [el("b", percent(kept, runs.length)), el("small", `${kept}/${runs.length}`)] });
+          });
+          const change = rule.change, up = change?.interval?.[0] > 0;
+          const td = el("td", change ? (change.points > 0 ? "+" : "") + change.points : "–", up ? "up" : "");
+          if (change?.interval) td.append(el("div", `${change.interval[0]} to ${change.interval[1]}`, "muted"));
+          return row(rule.quote, `${rule.card}. ${rule.applies}`, [cells[0], cells[1], td, cells[2], cells[3]]);
+        }));
+
+      box.append(el("h3", "When a run with cards failed, did the card have a rule against its first mistake?"));
+      box.append(el("p", "Counts every failed run. To see only runs where the job ended wrong, choose that in the second menu near the top of the page.", "sub"));
+      const withCards = d.columns.filter((c) => c.key.endsWith("cards"));
+      const cardRuns = (c) => pool(c).filter((r) => r.card_read);
+      const told = (r) => [{ message: r.read.first.message, text: r.card_read.note }];
+      const again = d.agreement.card;
+      grid(["", ...withCards.map((c) => label[c.key])], [
+        ...[["yes", "Yes, in plain words"], ["partly", "Partly"], ["no", "No"]].map(([k, n]) => row(n, "", withCards.map((c) =>
+          cell(`covered/${k}/${c.key}`, `Rule against the first mistake: ${n.toLowerCase()} · ${label[c.key]}`, cardRuns(c.key), (r) => r.card_read.covered === k, told)))),
+        band("Where it did, in plain words: why was the rule broken?", 3),
+        ...d.why.map((w) => row(w.name, "", withCards.map((c) => cell(`why/${w.key}/${c.key}`, `${w.name} · ${label[c.key]}`,
+          cardRuns(c.key).filter((r) => r.card_read.covered === "yes"), (r) => r.card_read.why === w.key, told))))]);
+      if (again) box.append(el("p", `Also read by AI helpers, from the student's own thinking around the mistake. A second reader agreed on ${again.covered} of ${again.runs} ` +
+        `runs for the first question and ${again.why} of ${again.runs} for the second. The SFT agent in these rounds rarely shows any thinking.`, "sub"));
+
+      box.append(el("h2", "What this uses"));
+      box.append(table(["Round", "Date", ...heads, "Conversations"], d.sources.map((s) => [s.name, s.date, ...d.columns.map((c) => String(s.runs[c.key] || "–")), s.chats])));
+      box.append(bullets([
+        `${d.runs.length} runs in all. The old cards are cards v6: EC-GROUNDED plus the task's own card. The SFT agent is the one trained without cards.`,
+        "Evaluation v3 counts only where the run checks are enough, so those rows have a larger total. Its conversations aren't in the repo.",
+        `The new checks were tried on ${d.control.runs} teacher runs, where they should almost never fire: ` +
+          Object.entries(d.control.fired).map(([k, n]) => `${lowerFirst(names[k])} (${n})`).join(", ") + ".",
+        "The untrained student talks instead of acting more often than its pass rate suggests: the test harness catches most of these replies and asks it to try again.",
+      ]));
+      box.append(el("p", `Sources: ${d.sources.map((s) => s.files).join(", ")}, the conversations under data/runs, and the labels in ` +
+        "data/analysis/gap_reading.jsonl and gap_card_reading.jsonl. Built by tools/review/gap_detail.py.", "src"));
+      toc(box, box.querySelector(":scope > ul"));
+
+      // #gaps=<id> opens the same list again. A link may name a task outside the current view.
+      const wanted = location.hash.startsWith("#gaps=") ? decodeURIComponent(location.hash.slice(6)) : "";
+      if (wanted && opened[wanted] && !$("#gapruns")) opened[wanted]();
+    }
+    async function showGaps() {
+      try {
+        gapData = gapData || (await get("/api/gap-detail"));
+        renderGaps(gapData);
+      } catch (e) {
+        $("#analysis").textContent = "Could not load the gaps: " + e.message;
+      }
+    }
+    async function showOverview() {
+      try {
+        overviewData = overviewData || (await get("/api/overview"));
+        renderOverview(overviewData);
+      } catch (e) {
+        $("#analysis").textContent = "Could not load the overview: " + e.message;
+      }
+    }
+    async function showSft() {
+      try {
+        sftData = sftData || (await get("/api/sft-detail"));
+        renderSft(sftData);
+      } catch (e) {
+        $("#analysis").textContent = "Could not load the SFT page: " + e.message;
+      }
+    }
+    async function showMaterials() {
+      try {
+        materialsData = materialsData || (await get("/api/experience-materials"));
+        renderMaterials(materialsData);
+      } catch (e) {
+        $("#analysis").textContent = "Could not load the experience cards: " + e.message;
+      }
+    }
+    async function showDetail() {
+      try {
+        detailData = detailData || (await get("/api/smoke-detail"));
+        if (!detailData.rounds) detailData = { rounds: [{ id: "1", name: detailData.title, started: "", minutes: "-",
+          machine: "-", ref: "-", job: "-", setup: [], changes: [], detail: detailData }] };
+        renderDetail(detailData);
+      } catch (e) {
+        $("#analysis").textContent = "Could not load the smoke detail: " + e.message;
+      }
+    }
+    get("/api/items")
+      .then((data) => {
+        all = items = data.items;
+        const stamp = data.warnings.filter((w) => w.startsWith("Snapshot of commit"));
+        $("#built").textContent = stamp.join(" ");
+        $("#warning").textContent = data.warnings.filter((w) => !stamp.includes(w)).join(" · ");
+        const r = runFromHash();
+        if (r) openRecord((i) => i.id === r.id);
+        else if (location.hash.startsWith("#run=")) {
+          selectTab("Trajectories");
+          $("#detail").textContent = "No run matches this link: " + decodeURIComponent(location.hash.slice(5));
+        } else selectTab(tabFromHash() || OVERVIEW);
+      })
+      .catch((e) => ($("#detail").textContent = e.message));
+  </script>
+</html>
